@@ -5,7 +5,7 @@
 
 mod common;
 
-use ferrule_python_plugin::adapter::to_model::client_class_name_with;
+use ferrule_python_plugin::adapter::to_model::{client_class_name_with, rename_clashes};
 use ferrule_python_plugin::model as py;
 use ferrule_python_plugin::naming::{self, Casing as PyCasing, class_segment_with, pascal_case, singular, snake_case};
 use ferrule_sdk_model::model as n;
@@ -137,6 +137,27 @@ fn py_style(client: &n::Client) -> py::SdkStyle {
         *slot = s.value == today;
     }
     style
+}
+
+/// A map or array body is one `body` argument, described by the body's schema, and so is a
+/// raw-bytes body.
+fn whole_body(body: Option<&py::SdkType>, b: Option<&n::Body>, binary: bool) -> Option<py::SdkParam> {
+    let (ty, b) = match (body, b) {
+        (Some(ty @ (py::SdkType::Map(_) | py::SdkType::Array(_))), Some(b)) => (ty, b),
+        (Some(ty), Some(b)) if binary => (ty, b),
+        _ => return None,
+    };
+    Some(py::SdkParam {
+        wire_name: "body".to_owned(),
+        py_name: "body".to_owned(),
+        required: b.required,
+        description: b.schema_description.clone(),
+        ty: ty.clone(),
+        deprecated: false,
+        example: None,
+        minimum: None,
+        maximum: None,
+    })
 }
 
 impl Python<'_> {
@@ -318,8 +339,6 @@ impl Python<'_> {
         } else {
             merge_variants(&body_variants)
         };
-        // A map or array body is one `body` argument, described by the body's schema, and so is
-        // a raw-bytes body.
         let body_binary = m.body.as_ref().is_some_and(|b| {
             matches!(
                 b.ty,
@@ -328,24 +347,27 @@ impl Python<'_> {
                 }
             )
         });
-        let whole = match (&body, &m.body) {
-            (Some(ty @ (py::SdkType::Map(_) | py::SdkType::Array(_))), Some(b)) => Some((ty, b)),
-            (Some(ty), Some(b)) if body_binary => Some((ty, b)),
-            _ => None,
-        }
-        .map(|(ty, b)| py::SdkParam {
-            wire_name: "body".to_owned(),
-            py_name: "body".to_owned(),
-            required: b.required,
-            description: b.schema_description.clone(),
-            ty: ty.clone(),
-            deprecated: false,
-            example: None,
-            minimum: None,
-            maximum: None,
-        });
+        let whole = whole_body(body.as_ref(), m.body.as_ref(), body_binary);
         let body_whole = whole.is_some() && !body_binary;
-        let body_params = whole.map_or(body_params, |p| vec![p]);
+        let mut body_params = whole.map_or(body_params, |p| vec![p]);
+        let (mut path_params, mut query_params, mut header_params) = (
+            self.params(&m.path_params),
+            self.params(&m.query_params),
+            self.params(&m.header_params),
+        );
+        let mut body_variants = body_variants;
+        rename_clashes([
+            ("path_", path_params.iter_mut().collect()),
+            ("query_", query_params.iter_mut().collect()),
+            ("header_", header_params.iter_mut().collect()),
+            (
+                "body_",
+                body_params
+                    .iter_mut()
+                    .chain(body_variants.iter_mut().flat_map(|v| v.params.iter_mut()))
+                    .collect(),
+            ),
+        ]);
         let body_file_paths = m
             .body
             .as_ref()
@@ -379,9 +401,9 @@ impl Python<'_> {
             description: m.description.clone(),
             order: m.order,
             deprecated: m.deprecated,
-            path_params: self.params(&m.path_params),
-            query_params: self.params(&m.query_params),
-            header_params: self.params(&m.header_params),
+            path_params,
+            query_params,
+            header_params,
             body,
             body_params,
             body_media_type: m.body.as_ref().map(|b| b.media_type.clone()),
