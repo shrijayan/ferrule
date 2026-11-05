@@ -67,7 +67,8 @@ class RuntimeRenderer(Protocol):
 
     It writes the runtime modules for ``package`` into ``package_dir`` (``<out>/src/<package>``),
     with the options :func:`renderer_options` reads from the annotated spec (``pagination.py``
-    from its page schemes, the client's timeout and retries).
+    from its page schemes, the client's timeout and retries) and ``client_name``, the class
+    the runtime is named after (the package when ``None``).
     """
 
     def __call__(self, package: str, package_dir: Path, /, **options: Any) -> object:  # noqa: ANN401 - renderer options
@@ -334,6 +335,16 @@ def renderer_options(annotated: Path) -> dict[str, object]:
     return options
 
 
+_CLIENT_CLASS = re.compile(r"^class (?P<name>\w+)\(SyncAPIClient\):", re.MULTILINE)
+
+
+def client_class(package_dir: Path) -> str | None:
+    """Return the sync client class the plugin wrote to ``_client.py``, if there is one."""
+    client = package_dir / "_client.py"
+    match = _CLIENT_CLASS.search(client.read_text(encoding="utf-8")) if client.is_file() else None
+    return None if match is None else match["name"]
+
+
 def load_renderer() -> RuntimeRenderer | None:
     """``ferrule_runtime.render`` when the runtime package provides it."""
     try:
@@ -517,7 +528,7 @@ def generate(
         package = pick_package(_src_packages(request.out), "--out")
         package_dir = request.out / "src" / package
         before = set(relative_files(package_dir))
-        renderer(package, package_dir, **options)
+        renderer(package, package_dir, client_name=client_class(package_dir), **options)
         prefix = PurePosixPath("src", package)
         rendered = tuple(prefix / p for p in relative_files(package_dir) if p not in before)
         runtime_count = len(rendered)
