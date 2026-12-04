@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 # ferrule_runtime itself only reads its template. These are the dependencies of the rendered
 # runtime (the same set a Stainless-generated SDK declares), so the behaviour tests can import it.
 dependencies = [
-  "httpx>=0.28.1,<1",
+  "httpx>=0.29.0,<1",
   "pydantic>=1.9,<3",
   "anyio>=4.15.1,<5",
   "typing-extensions>=4.14,<5",
