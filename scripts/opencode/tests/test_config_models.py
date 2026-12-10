@@ -21,6 +21,11 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 SPEC: Json = {
+    "paths": {
+        "/api/agent/{agentID}": {
+            "get": {"tags": ["agent"], "x-opencode-client-path": ["get"], "responses": {}}
+        }
+    },
     "components": {
         "schemas": {
             "Agent.Info": {"type": "object"},
@@ -33,7 +38,7 @@ SPEC: Json = {
             "session.created": {"type": "object"},
             "VoiceWebRTCTransport": {"type": "object"},
         }
-    }
+    },
 }
 CONFIG = """\
 organization:
@@ -47,6 +52,13 @@ resources:
 readme:
   example_requests: {}
 """
+
+
+def operation(tag: str, *client_path: str, unwrap: bool = False) -> Json:
+    op: Json = {"tags": [tag], "x-opencode-client-path": list(client_path), "responses": {}}
+    if unwrap:
+        op["x-opencode-unwrap-data"] = True
+    return op
 
 
 @pytest.mark.parametrize(
@@ -141,8 +153,8 @@ def test_main_rewrites_the_config(tmp_path: Path) -> None:
 def test_apply_unwraps_the_operations_the_contract_marks() -> None:
     spec: Json = {
         "paths": {
-            "/api/agent/{agentID}": {"get": {"x-opencode-unwrap-data": True}},
-            "/api/agent": {"get": {}},
+            "/api/agent/{agentID}": {"get": operation("agent", "get", unwrap=True)},
+            "/api/agent": {"get": operation("agent", "list")},
         },
         "components": {"schemas": {}},
     }
@@ -180,13 +192,6 @@ def test_model_entries_leave_out_the_envelopes_the_sdk_unwraps() -> None:
         },
     }
     assert model_entries(spec) == [("holder", "Holder"), ("shared", "Shared")]
-
-
-def operation(tag: str, *client_path: str, unwrap: bool = False) -> Json:
-    op: Json = {"tags": [tag], "x-opencode-client-path": list(client_path), "responses": {}}
-    if unwrap:
-        op["x-opencode-unwrap-data"] = True
-    return op
 
 
 TREE_CONFIG = """\
