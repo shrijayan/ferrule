@@ -11,6 +11,7 @@ Tier 2 directory is a blobless, no-checkout git clone with hooks, LFS and submod
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -262,7 +263,11 @@ def fetch_spec(spec: Spec, cache: Path = CACHE) -> Path:
         urllib.request.urlopen(request, timeout=TIMEOUT_S) as resp,  # noqa: S310 - https enforced
         tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp,
     ):
-        while chunk := cast("bytes", resp.read(CHUNK)):
+        # The Wayback Machine sends its snapshots gzip-encoded whatever the request asks for.
+        body = (
+            gzip.GzipFile(fileobj=resp) if resp.headers.get("Content-Encoding") == "gzip" else resp
+        )
+        while chunk := cast("bytes", body.read(CHUNK)):
             digest.update(chunk)
             tmp.write(chunk)
     tmp_path = Path(tmp.name)

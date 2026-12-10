@@ -32,9 +32,13 @@ fetch.py reads it with the stdlib `json` module, so it has no dependencies. See
 
 * GitHub-hosted: choose a new commit, update `source.sha` and `url`, then download the file and
   record its `sha256` and `size`.
-* Jira is served by Atlassian (`developer.atlassian.com`) and not by a git host, so its sha256
-  is the only pin. Atlassian replaces the file in place, so a hash mismatch for Jira usually means
-  upstream moved and the entry needs re-pinning, not that the download was corrupted.
+* Jira is served by Atlassian (`developer.atlassian.com`), not by a git host, and Atlassian
+  replaces the file in place. So the manifest pins a Wayback Machine snapshot of it
+  (`https://web.archive.org/web/<timestamp>id_/<url>`), which never changes. To move to a newer
+  spec, pick a snapshot from
+  `https://web.archive.org/cdx/search/cdx?url=developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json`,
+  download it with `curl --compressed` (the archive serves it gzip-encoded; `corpus/fetch.py`
+  decodes that too) and record its `sha256` and `size`.
 * DigitalOcean's root document `$ref`s sibling files. Only the root file is pinned here; later
   phases that resolve refs should fetch from `source.repo` at `source.sha`.
 

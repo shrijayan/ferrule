@@ -192,12 +192,12 @@
     },
     {
       "name": "jira",
-      "url": "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json",
+      "url": "https://web.archive.org/web/20261202165121id_/https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json",
       "format": "json",
       "source": null,
-      "sha256": "15ceb328f369b367595d0cf4a9afb6c511b16940658ca05decc8352d777fd2f3",
-      "size": 2510000,
-      "notes": "Not on GitHub; pinned by sha256 only. Atlassian replaces this file in place, so a hash mismatch means re-pin (see corpus/README.md)."
+      "sha256": "6959d1b5b20c5388a006d56fd33dff35634c82c652d53416b87cc61f135ce00a",
+      "size": 2515537,
+      "notes": "Not on GitHub. Atlassian replaces developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json in place, so this pins the Wayback Machine's 2026-12-02 snapshot of it, which cannot change (see corpus/README.md)."
     }
   ],
   "tier2": [
