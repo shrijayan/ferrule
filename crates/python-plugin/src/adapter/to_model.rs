@@ -590,7 +590,7 @@ fn file_paths(ty: Type<'_>) -> Vec<Vec<String>> {
 /// The names a method already binds besides its parameters: `self` and the request options.
 const BOUND_NAMES: [&str; 5] = ["self", "extra_headers", "extra_query", "extra_body", "timeout"];
 
-/// Renames the parameters that would share a Python name, keeping the wire name (ADR 0020). One
+/// Renames the parameters that would share a Python name, keeping the wire name (ADR 0023). One
 /// named like a [`BOUND_NAMES`] entry is `api_<name>` (browserbase-python `api_timeout`); then each
 /// whose name another location also has is prefixed with its location (gcore-python
 /// `dns.zones.replace(path_name, *, body_name)`, cloudflare-python
