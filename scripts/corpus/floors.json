@@ -130,14 +130,5 @@
     "determinism",
     "wheel"
   ],
-  "jira": [
-    "fetch",
-    "convert",
-    "generate",
-    "render",
-    "deps",
-    "ruff",
-    "determinism",
-    "wheel"
-  ]
+  "jira": ["fetch", "convert", "generate", "render", "deps", "ruff", "determinism", "wheel"]
 }
