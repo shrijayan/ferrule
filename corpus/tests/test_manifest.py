@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
@@ -126,3 +127,11 @@ def test_real_manifest_pins_compared_sdks() -> None:
         "cloudflare": "cloudflare/cloudflare-python",
         "digitalocean": "digitalocean/gradient-python",
     }
+
+
+@pytest.mark.xfail(strict=True, reason="corpus-matrix.sh reads specs/tier/id, not tier1[].name")
+def test_matrix_lists_every_tier1_spec() -> None:
+    # The nightly corpus job's matrix came out empty, so no spec ran.
+    script = fetch.ROOT.parent / "scripts" / "ci" / "corpus-matrix.sh"
+    out = subprocess.run(["bash", str(script)], capture_output=True, text=True, check=False)  # noqa: S603, S607
+    assert out.stdout == f"specs={json.dumps(TIER1)}\n", out.stderr
