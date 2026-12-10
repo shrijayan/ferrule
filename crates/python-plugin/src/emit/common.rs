@@ -541,6 +541,44 @@ mod tests {
         assert_eq!(py_fstring("{x}"), "f\"{{x}}\"");
     }
 
+    /// Stripe's expandable fields: `anyOf: [string, $ref]`. Expanding every variant unfolds a
+    /// model graph into a tree that is exponential in its depth (stripe ran out of memory); the
+    /// example is made from the first variant only, so the others stay as they are.
+    #[test]
+    fn expands_only_the_union_variant_an_example_is_made_from() {
+        let model = |i: usize| SdkRef {
+            name: format!("M{i}"),
+            module: format!("m{i}"),
+        };
+        let expandable = |i: usize| SdkType::Union {
+            variants: vec![SdkType::Primitive(SdkPrimitive::String), SdkType::Ref(model(i))],
+            discriminator: None,
+        };
+        let field = |name: &str, ty: SdkType| SdkField {
+            wire_name: name.into(),
+            py_name: name.into(),
+            required: true,
+            description: String::new(),
+            ty,
+        };
+        let models: Vec<SdkModelDecl> = (0..3)
+            .map(|i| SdkModelDecl {
+                r#ref: model(i),
+                description: String::new(),
+                ty: SdkObject {
+                    fields: vec![field("a", expandable(i + 1)), field("b", expandable(i + 1))],
+                    ..SdkObject::default()
+                },
+                alias: None,
+            })
+            .collect();
+        let SdkType::Object(m0) = example_type(&SdkType::Ref(model(0)), &models) else {
+            panic!("M0 expands to an object");
+        };
+        assert_eq!(m0.fields[0].ty, expandable(1));
+        assert_eq!(m0.fields[1].ty, expandable(1));
+    }
+
     #[test]
     fn doubles_backslashes_as_stainless_does() {
         assert_eq!(escape_docstring("a \\* b"), "a \\\\* b");
