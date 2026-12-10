@@ -35,12 +35,21 @@ jobs:
       # ferrule-gen pins Forge by git rev (ADR 0014). Move that rev to the fresh checkout's commit
       # rather than [patch]ing to a path: a path source drops the git rev from Cargo.lock, and
       # crates/ferrule-gen/build.rs needs it for `ferrule-gen --version` and ferrule.lock.
+      # The package name is read from Forge's own Cargo.toml (`forge` became `cloudflare-forge`),
+      # so a rename upstream lands in Cargo.toml and Cargo.lock instead of failing `cargo update`.
       - name: Build against Forge latest
         run: |
           latest="$(git -C .cache/forge rev-parse HEAD)"
+          package="$(sed -n '/^\[package\]/,/^\[/s/^name = "\(.*\)"$/\1/p' .cache/forge/Cargo.toml | head -n 1)"
+          test -n "$package"
+          pinned="$(sed -n -E '/^forge = /s/.*package = "([^"]+)".*/\1/p' Cargo.toml)"
+          pinned="${pinned:-forge}"
+          sed -i -E "/^forge = /s/package = \"[^\"]+\", //" Cargo.toml
+          sed -i -E "/^forge = /s/^forge = \{ /forge = { package = \"$package\", /" Cargo.toml
           sed -i -E "/^forge = /s/rev = \"[0-9a-f]{40}\"/rev = \"$latest\"/" Cargo.toml
           grep -q "rev = \"$latest\"" Cargo.toml
-          cargo update -p forge
+          grep -q "package = \"$package\"" Cargo.toml
+          cargo update -p "$pinned"
           cargo build --release -p ferrule-gen
       - run: cargo test --workspace
       - run: bash scripts/ci/run-if-present.sh oracles:fetch -- onebusaway

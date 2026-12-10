@@ -12,7 +12,7 @@ updates:
     directory: /
     schedule: { interval: daily }
     # Forge is pinned by git rev (ADR 0005, ADR 0014); forge-canary.yml covers upgrades.
-    ignore: [{ dependency-name: "forge" }]
+    ignore: [{ dependency-name: "forge" }, { dependency-name: "cloudflare-forge" }]
     cooldown: { default-days: 7 }
     groups:
       cargo-minor-patch: { update-types: [minor, patch] }
