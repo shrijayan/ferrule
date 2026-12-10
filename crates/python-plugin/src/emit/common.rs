@@ -349,7 +349,8 @@ pub fn with_bool_literal(ty: &SdkType, value: bool) -> SdkType {
 /// The type a parameter's example is made from: each ref to a named model stands in for its
 /// type (an alias's, or an object with its bases' fields first), so the example is a value of it
 /// rather than `{}`, as lithic-python's tests write its shared `address`. A ref back to a model
-/// being expanded stays a ref, which is `{}`.
+/// being expanded stays a ref, which is `{}`. Only a union's first variant, the one its example
+/// is made from, is expanded.
 #[must_use]
 pub fn example_type(ty: &SdkType, models: &[SdkModelDecl]) -> SdkType {
     expand_refs(ty, models, &mut Vec::new())
@@ -374,10 +375,16 @@ fn expand_refs(ty: &SdkType, models: &[SdkModelDecl], seen: &mut Vec<SdkRef>) ->
         SdkType::Union {
             variants,
             discriminator,
-        } => SdkType::Union {
-            variants: variants.iter().map(|v| expand_refs(v, models, seen)).collect(),
-            discriminator: discriminator.clone(),
-        },
+        } => {
+            let mut variants = variants.clone();
+            if let Some(first) = variants.first_mut() {
+                *first = expand_refs(first, models, seen);
+            }
+            SdkType::Union {
+                variants,
+                discriminator: discriminator.clone(),
+            }
+        }
         SdkType::Object(object) => SdkType::Object(expand_object(object, models, seen)),
         other => other.clone(),
     }
