@@ -1,11 +1,12 @@
 # Copyright 2026 Ferrule contributors
 # SPDX-License-Identifier: Apache-2.0
+import dataclasses
 import json
 from pathlib import Path
 
 import pytest
 
-from oracles.fetch import Oracle
+from oracles.fetch import Oracle, Spec
 from scripts.board.build import BoardError, build_board, build_row, config_groups, main
 
 
@@ -75,6 +76,13 @@ def test_board_is_sorted_and_deterministic() -> None:
 
 def test_config_groups() -> None:
     assert config_groups(ORACLES) == ["acme"]
+
+
+def test_config_groups_leave_out_lost_specs() -> None:
+    lost = Spec(path=None, url="https://x/a.yml", md5="0" * 32, lost="gone")
+    gone = dataclasses.replace(oracle("gone-config", "gone", "config", "g/c"), spec=lost)
+    assert config_groups([*ORACLES, gone], lambda _o: False) == ["acme"]
+    assert config_groups([*ORACLES, gone], lambda _o: True) == ["acme", "gone"]
 
 
 def test_main(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

@@ -289,6 +289,59 @@ def test_fetch_spec_from_url(tmp_path: Path) -> None:
     assert not (tmp_path / "other" / "specs" / "demo-config.yml").exists()
 
 
+LOST = "2026-12-09: the host returns 403"
+
+
+def lost_config() -> fetch.Oracle:
+    raw = config_entry(
+        paired="nearest",
+        spec={"url": SPEC_URL, "md5": ABC_MD5, "lost": LOST},
+        verify_md5={"stainless.yml": "f" * 32},
+    )
+    config, _ = fetch.parse_manifest(doc(raw, sdk_entry()))
+    return config
+
+
+def test_parses_lost_spec() -> None:
+    assert lost_config().spec == fetch.Spec(path=None, url=SPEC_URL, md5=ABC_MD5, lost=LOST)
+
+
+@pytest.mark.parametrize("lost", ["", 7, None])
+def test_rejects_bad_lost_spec(lost: object) -> None:
+    raw = config_entry(
+        paired="nearest",
+        spec={"url": SPEC_URL, "md5": ABC_MD5, "lost": lost},
+        verify_md5={"stainless.yml": "f" * 32},
+    )
+    with pytest.raises(fetch.ManifestError):
+        fetch.parse_manifest(doc(raw, sdk_entry()))
+
+
+def test_lost_spec_is_never_downloaded(tmp_path: Path) -> None:
+    def refuse(url: str) -> bytes:
+        raise AssertionError(url)
+
+    with pytest.raises(fetch.SpecLost, match=LOST):
+        fetch.fetch_spec(lost_config(), tmp_path, tmp_path / "cache", refuse)
+
+
+def test_lost_spec_uses_a_cached_copy(tmp_path: Path) -> None:
+    cache = tmp_path / "cache"
+    (cache / "specs").mkdir(parents=True)
+    (cache / "specs" / "demo-config.yml").write_bytes(b"abc")
+    assert fetch.fetch_spec(lost_config(), tmp_path, cache) == cache / "specs" / "demo-config.yml"
+
+
+def test_spec_available(tmp_path: Path) -> None:
+    config = lost_config()
+    assert not fetch.spec_available(config, tmp_path / "cache")
+    (tmp_path / "cache" / "specs").mkdir(parents=True)
+    (tmp_path / "cache" / "specs" / "demo-config.yml").write_bytes(b"abc")
+    assert fetch.spec_available(config, tmp_path / "cache")
+    plain, _ = fetch.parse_manifest(doc(config_entry(), sdk_entry()))
+    assert fetch.spec_available(plain, tmp_path / "cache")
+
+
 def test_download_refuses_plain_http() -> None:
     with pytest.raises(fetch.VerifyError):
         fetch.download("http://example.invalid/spec.yml")
