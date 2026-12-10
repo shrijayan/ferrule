@@ -47,7 +47,7 @@ TARGETS = ("onebusaway", "isaacus", "lumaai", "honcho", "knock-mgmt")
 ADOPTED: dict[str, dict[str, object]] = {
     "opencode-python-sdk": {
         "url": "https://github.com/shrijayan/opencode-python-sdk.git",
-        "sha": "a1432fac142a4aba5a297340d81828a6a33d2aaa",  # ferrule/adopt (PR #25)
+        "sha": "932f30de0cb5ffad437b00d39820787d679325db",  # main after PR #25 (OpenCode 2.5.1)
         "base": "7bc98edc5566f7a791bbab5cbad7eb4afd786e84",  # main before Ferrule
         "package": "opencode",
         "breaking": 697,

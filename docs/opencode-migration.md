@@ -85,7 +85,7 @@ branch three ways, so edits to generated files survive too.
 2. Runtime: `BaseModel.model_dump` lacks pydantic 2.13's `polymorphic_serialization`
    parameter, so the SDK pins pydantic < 2.13 in its dev group.
 3. migrate: `ferrule regenerate` should refuse a dirty work tree.
-4. The SDK PR: the user decides on the licence split (MIT hand-written, Apache-2.0 generated)
-   and merges; then bump the action pin in its `sdk.yml` to the merged Ferrule commit.
+4. The SDK PR was merged on OpenCode 2.5.1 (0.3.0). Its `sync-spec.yml` opens one PR per
+   OpenCode release and pins Ferrule with `FERRULE_REF`; bump that pin to ship a Ferrule fix.
 5. Golden digests changed by the pagination-scheme and unwrap extensions (honcho, knock,
    knock-mgmt, ogx) need a human review.
