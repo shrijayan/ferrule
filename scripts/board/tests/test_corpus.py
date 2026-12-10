@@ -199,7 +199,7 @@ def test_caveat_and_external_refs() -> None:
     row = build_row(spec("digitalocean"), raw, TITLES)
     assert isinstance(row["caveat"], str)
     gaps = cast("list[dict[str, object]]", row["gaps"])
-    assert [g["id"] for g in gaps] == ["G24", "G29", "G32"]
+    assert [g["id"] for g in gaps] == ["G24", "G29", "G33"]
     raw = report(fetch=OK)
     raw["counts"] = {"external_refs": 3}
     gaps = cast("list[dict[str, object]]", build_row(spec(), raw, TITLES)["gaps"])
