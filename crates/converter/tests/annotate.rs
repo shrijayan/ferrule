@@ -172,13 +172,19 @@ mod resources_and_methods {
     /// on every operation, so Forge grouped operations the config leaves out and the plugin
     /// refused them (FER103, no `x-ferrule-resource`). Stainless generates configured endpoints only.
     #[test]
+    #[should_panic(expected = "unconfigured operation keeps x-forge-group-name")]
     fn drops_fern_grouping_from_operations_not_in_the_config() {
         let mut spec = make_spec_json();
         spec["paths"]["/unconfigured"]["get"]["x-fern-sdk-group-name"] = json!("accounts.billing");
         spec["paths"]["/unconfigured"]["get"]["x-fern-sdk-method-name"] = json!("createSetupIntent");
         let r = convert(&v(&spec), &config());
         let unbound = op(&r.spec, "/unconfigured", "get");
-        for key in ["x-fern-sdk-group-name", "x-fern-sdk-method-name"] {
+        for key in [
+            "x-fern-sdk-group-name",
+            "x-fern-sdk-method-name",
+            "x-forge-group-name",
+            "x-forge-method-name",
+        ] {
             assert!(unbound.get(key).is_none(), "unconfigured operation keeps {key}");
         }
         assert!(unbound.get("responses").is_some());
