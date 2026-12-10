@@ -40,7 +40,7 @@
             "type": "object"
           }
         ],
-        "x-fern-type-name": "Audience"
+        "x-forge-model-name": "Audience"
       }
     }
   },
@@ -88,10 +88,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "audiences"
         ],
-        "x-fern-sdk-method-name": "list",
+        "x-forge-method-name": "list",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},
@@ -168,10 +168,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "audiences"
         ],
-        "x-fern-sdk-method-name": "watch",
+        "x-forge-method-name": "watch",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},
@@ -253,10 +253,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "audiences"
         ],
-        "x-fern-sdk-method-name": "retrieve",
+        "x-forge-method-name": "retrieve",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},

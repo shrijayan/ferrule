@@ -50,10 +50,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "file"
         ],
-        "x-fern-sdk-method-name": "write",
+        "x-forge-method-name": "write",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},

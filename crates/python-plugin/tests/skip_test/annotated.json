@@ -20,10 +20,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "terminals"
         ],
-        "x-fern-sdk-method-name": "list",
+        "x-forge-method-name": "list",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},
@@ -91,10 +91,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "terminals"
         ],
-        "x-fern-sdk-method-name": "read",
+        "x-forge-method-name": "read",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},

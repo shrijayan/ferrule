@@ -15,12 +15,12 @@
           "providerID"
         ],
         "type": "object",
-        "x-fern-type-name": "ModelRef"
+        "x-forge-model-name": "ModelRef"
       },
       "Session.ID": {
         "pattern": "^ses",
         "type": "string",
-        "x-fern-type-name": "SessionID"
+        "x-forge-model-name": "SessionID"
       }
     }
   },
@@ -60,10 +60,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "sessions"
         ],
-        "x-fern-sdk-method-name": "retrieve",
+        "x-forge-method-name": "retrieve",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},
@@ -159,10 +159,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "sessions"
         ],
-        "x-fern-sdk-method-name": "switch_model",
+        "x-forge-method-name": "switch_model",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},

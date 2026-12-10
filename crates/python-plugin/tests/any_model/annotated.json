@@ -3,13 +3,13 @@
     "schemas": {
       "Empty": {
         "type": "object",
-        "x-fern-type-name": "Empty"
+        "x-forge-model-name": "Empty"
       },
       "Payload": {
         "not": {
           "type": "null"
         },
-        "x-fern-type-name": "Payload"
+        "x-forge-model-name": "Payload"
       }
     }
   },
@@ -46,10 +46,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "compactions"
         ],
-        "x-fern-sdk-method-name": "create",
+        "x-forge-method-name": "create",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},
