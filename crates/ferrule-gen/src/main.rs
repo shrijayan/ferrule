@@ -672,7 +672,7 @@ fn read(path: &Path) -> Result<forge::Forge, forge::Err> {
         } else {
             fs::read(path)?
         };
-        Ok(serde_json::from_slice(&json)?)
+        Ok(ferrule_sdk_model::read_forge(&json)?)
     };
     parse().map_err(|err| format!("{}: {err}", path.display()).into())
 }
