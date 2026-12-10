@@ -143,7 +143,8 @@ them on `main`, and `ferrule-gen --target <lang>` picks one.
 
 > [!IMPORTANT]
 > Ferrule is **pre-alpha** and not on PyPI yet. The 0.1 release is planned to make this
-> `uvx ferrule adopt .`; until then, build it from source.
+> `uvx --from ferrule-cli ferrule adopt .` (the PyPI name `ferrule` belongs to another project);
+> until then, build it from source.
 
 ```bash
 git clone https://github.com/shrijayan/ferrule && cd ferrule

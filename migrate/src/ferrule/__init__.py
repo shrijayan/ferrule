@@ -4,4 +4,4 @@
 
 from importlib.metadata import version
 
-__version__ = version("ferrule")
+__version__ = version("ferrule-cli")

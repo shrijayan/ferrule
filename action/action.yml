@@ -81,7 +81,7 @@ runs:
         if [[ "$FERRULE_VERSION" == "source" ]]; then
           uv tool install --force "$GITHUB_ACTION_PATH/../migrate"
         else
-          uv tool install --force "ferrule==$FERRULE_VERSION"
+          uv tool install --force "ferrule-cli==$FERRULE_VERSION"
         fi
         uv tool install --force ruff==0.17.1
 

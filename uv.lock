@@ -10,7 +10,7 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "ferrule",
+    "ferrule-cli",
     "ferrule-runtime",
     "ferrule-workspace",
 ]
@@ -240,16 +240,18 @@ wheels = [
 ]
 
 [[package]]
-name = "ferrule"
+name = "ferrule-cli"
 version = "0.1.0"
 source = { editable = "migrate" }
 dependencies = [
+    { name = "ferrule-runtime" },
     { name = "griffe" },
     { name = "libcst" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "ferrule-runtime", editable = "runtime" },
     { name = "griffe", specifier = "==2.4.1" },
     { name = "libcst", specifier = "==1.9.0" },
 ]
