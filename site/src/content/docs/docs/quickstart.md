@@ -10,7 +10,7 @@ package, with the same names and arguments.
 :::caution[Pre-alpha]
 `generate` for Python ships as one binary. The other languages and `adopt`, `verify`, `merge`
 and `rescue` still run from a Ferrule checkout (step 1 below) until they move into the binary
-(ADR 0021). Check the [fidelity board](/docs/fidelity/) to see how close Ferrule gets on SDKs
+(ADR 0022). Check the [fidelity board](/docs/fidelity/) to see how close Ferrule gets on SDKs
 like yours.
 :::
 

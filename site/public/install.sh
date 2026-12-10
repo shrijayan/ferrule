@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install ferrule-gen from a GitHub release of shrijayan/ferrule (ADR 0021).
+# Install ferrule-gen from a GitHub release of shrijayan/ferrule (ADR 0022).
 #
 #   curl -LsSf https://ferrule.cpluz.com/install.sh | sh
 #
