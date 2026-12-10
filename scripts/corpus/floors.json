@@ -1,18 +1,49 @@
 {
   "stripe": ["fetch", "convert"],
-  "github": ["fetch", "convert", "generate", "render", "deps", "import", "determinism", "wheel"],
-  "openai": ["fetch", "convert", "generate", "render", "deps", "import", "determinism", "wheel"],
+  "github": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
+  "openai": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
   "kubernetes": [
     "fetch",
     "convert",
     "generate",
     "render",
     "deps",
+    "ruff",
     "import",
     "determinism",
     "wheel"
   ],
-  "twilio": ["fetch", "convert", "generate", "render", "deps", "import", "determinism", "wheel"],
+  "twilio": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
   "cloudflare": ["fetch", "convert"],
   "azure-storage": ["fetch", "convert"],
   "slack": [
