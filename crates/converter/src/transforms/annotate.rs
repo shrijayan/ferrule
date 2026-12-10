@@ -621,11 +621,11 @@ pub fn annotate(spec: &Value, config: &Value) -> (Value, Vec<Diagnostic>) {
 
 /// The operation keys of a path item that Forge reads as operations.
 const VERBS: [&str; 8] = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
-/// Extensions Forge makes methods from: Fern's grouping (an operation with a group name is
-/// generated) and Forge's own aliases (one method per alias).
-const FERN_GROUPING: [&str; 3] = ["x-fern-sdk-group-name", "x-fern-sdk-method-name", "x-forge-aliases"];
+/// Extensions Forge makes methods from: its grouping, which normalisation also writes in place
+/// of Fern's (an operation with a group name is generated), and its aliases (one method each).
+const GROUPING: [&str; 3] = [GROUP_NAME, METHOD_NAME, "x-forge-aliases"];
 
-/// Removes Fern's grouping and Forge aliases from operations no method is bound to, which a
+/// Removes Forge's grouping and aliases from operations no method is bound to, which a
 /// spec may carry itself (cloudflare's does), so Forge drops them as Stainless leaves out unconfigured
 /// endpoints, instead of grouping them without `x-ferrule-resource`.
 fn drop_unbound_groups(out: &mut Value, bound: &[Vec<Seg>]) {
@@ -640,7 +640,7 @@ fn drop_unbound_groups(out: &mut Value, bound: &[Vec<Seg>]) {
             };
             let here = [Seg::from("paths"), Seg::from(route.as_str()), Seg::from(verb)];
             if !bound.iter().any(|p| p.as_slice() == here.as_slice()) {
-                for key in FERN_GROUPING {
+                for key in GROUPING {
                     op.remove(key);
                 }
             }
