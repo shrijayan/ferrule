@@ -238,7 +238,8 @@
       "config_path": "packages/sdk/stainless/stainless.yml",
       "spec": {
         "url": "https://storage.googleapis.com/stainless-sdk-openapi-specs/opencode%2Fopencode-62d8fccba4eb8dc3a80434e0849eab3352e49fb96a718bb7b6d17ed8e582b716.yml",
-        "md5": "4ff9376cf9634e91731e63fe482ea532"
+        "md5": "4ff9376cf9634e91731e63fe482ea532",
+        "lost": "2026-12-09: the stainless-sdk-openapi-specs bucket returns 403 and no copy with this md5 is archived"
       },
       "stats": null,
       "verify_md5": {
@@ -250,8 +251,8 @@
       "name": "opencode-sdk-python",
       "group": "opencode",
       "kind": "sdk",
-      "repo": "anomalyco/opencode-sdk-python",
-      "url": "https://github.com/anomalyco/opencode-sdk-python.git",
+      "repo": "kediaco/opencode-sdk-python",
+      "url": "https://github.com/kediaco/opencode-sdk-python.git",
       "sha": "817f1a08163452fd7fcfbb1268b262cc78a9d629",
       "commit_date": "2025-08-27T02:38:36Z",
       "commit_message": "release: 0.1.0-alpha.36",
@@ -264,7 +265,7 @@
         "config_hash": "1ae82c93499b9f0b9ba828b8919f9cb3"
       },
       "verify_md5": {},
-      "notes": "sst/opencode-sdk-python redirects here (GitHub reports anomalyco/opencode-sdk-python as the canonical name). HEAD is still this Stainless commit."
+      "notes": "anomalyco/opencode-sdk-python (formerly sst/opencode-sdk-python) was deleted by 2026-12; kediaco/opencode-sdk-python is a mirror whose default branch is exactly this Stainless commit. The SHA pins the content, so the mirror cannot change what is checked."
     },
     {
       "name": "opencode-go",
@@ -650,7 +651,8 @@
       "config_path": "stainless-config/main.yaml",
       "spec": {
         "url": "https://storage.googleapis.com/stainless-sdk-openapi-specs/imagekit-inc/imagekit-a8f005109bd8f1fa42d080ed43b4f7b67eacad5aea113fe5223306c3f217556a.yml",
-        "md5": "7c103e2dff0edcbeea82057e62f58d4d"
+        "md5": "7c103e2dff0edcbeea82057e62f58d4d",
+        "lost": "2026-12-09: the stainless-sdk-openapi-specs bucket returns 403 and no copy with this md5 is archived"
       },
       "stats": null,
       "verify_md5": {
@@ -847,7 +849,8 @@
       "config_path": "data/specs/api/stainless.yml",
       "spec": {
         "url": "https://storage.googleapis.com/stainless-sdk-openapi-specs/knock%2Fknock-e5a7933b414d403d082b34db140fc5b8dca9a5ea3ae322f640b0f9f055c47288.yml",
-        "md5": "3740dc4d5c1f5a0c9ee6de9e40931fd4"
+        "md5": "3740dc4d5c1f5a0c9ee6de9e40931fd4",
+        "lost": "2026-12-09: the stainless-sdk-openapi-specs bucket returns 403 and no copy with this md5 is archived"
       },
       "stats": null,
       "verify_md5": {
