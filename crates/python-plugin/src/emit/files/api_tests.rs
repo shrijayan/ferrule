@@ -319,6 +319,9 @@ fn call_tests(
     let name = &m.name;
     let v = if streamed {
         format!("{}_stream", ctx.variable)
+    } else if ctx.variable == cl {
+        // The result must not shadow the fixture the call goes through.
+        format!("{cl}_")
     } else {
         ctx.variable.to_owned()
     };
