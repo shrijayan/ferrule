@@ -123,7 +123,7 @@ and the generated test uses `0`.
 disagree. Each case still has to be checked against the spec. In plaid, 25 more tests fail
 with `TypeError: Object of type date is not JSON serializable`.
 
-### 8. Specs split over several files (converter or CLI; gaps G29 and G32)
+### 8. Specs split over several files (converter or CLI; gaps G29 and G33)
 
 **azure-storage** stops in generate. Its 713 `$ref`s point into other files
 (`../../../../../../common-types/...`), and reading other documents is not something Forge
@@ -132,7 +132,7 @@ does.
 **digitalocean** looks complete but is not. All 858 of its operations are written as
 `get: {$ref: 'resources/....yml'}`, a reference to a sibling file that is not fetched. Forge reads
 each one as an operation with no parameters, body or responses, without a diagnostic (new gap
-G32, upstream issue drafted). Generation succeeds with 858 empty methods. Each generated test
+G33, upstream issue drafted). Generation succeeds with 858 empty methods. Each generated test
 then makes the mock server fail (`Cannot read properties of undefined (reading '200')`, an
 operation without `responses`). The SDK retries every one of those 500 errors, so the suite hit
 the one-hour limit at 78 %.
@@ -160,10 +160,10 @@ by construction, and endpoint coverage is the meaningful number:
 
 ## Forge
 
-Apart from G32, the open items above are Ferrule's own. The Forge limits the run hit are
+Apart from G33, the open items above are Ferrule's own. The Forge limits the run hit are
 recorded in [`docs/forge-gaps.md`](https://github.com/shrijayan/ferrule/blob/main/docs/forge-gaps.md),
 and each has a workaround: Swagger 2.0 (G24), query styles (G25), equal names (G26), dangling
 `$ref`s (G27), tuple `items` (G28), titled union members (G30), nullable-only members (G31) and
 non-JSON bodies (G21). G29 (`$ref`s into other files) stops azure-storage. The run found
-one new gap, G32: an Operation Object written as a `$ref` is read as empty without a
+one new gap, G33: an Operation Object written as a `$ref` is read as empty without a
 diagnostic, as for digitalocean. Its upstream issue is drafted in `docs/HUMAN-ACTIONS.md`.

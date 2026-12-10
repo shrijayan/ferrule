@@ -221,8 +221,8 @@ Forge extensions.
   twice: `allOf` duplicates, path or query parameters clashing with body fields, and body fields
   named `timeout`. One `SyntaxError` sinks every test that imports the module.
 - digitalocean's 858 methods are empty: every operation is a `$ref` to an unfetched sibling file,
-  and Forge reads that as an empty operation without a diagnostic (new gap G32, issue drafted in
-  HUMAN-ACTIONS.md item 16).
+  and Forge reads that as an empty operation without a diagnostic (new gap G33, issue drafted in
+  HUMAN-ACTIONS.md item 19).
 - Official Stainless SDKs (verified statically, never run): openai 260 of 275 endpoints,
   cloudflare 1,456 of 2,423, digitalocean gradient 188 of 193 (paths only). The breaking counts
   are large by construction: the official `stainless.yml` files are private.

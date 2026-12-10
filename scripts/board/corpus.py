@@ -46,12 +46,12 @@ NO_COMPARE = {
 # What a reader must know to read a spec's numbers, beyond what its stages show.
 CAVEATS = {
     "digitalocean": "All 858 operations are $refs into sibling files, which are not fetched "
-    "(G29); Forge reads each as an operation with no parameters or responses (G32), so the "
+    "(G29); Forge reads each as an operation with no parameters or responses (G33), so the "
     "methods are generated empty and the mock server cannot answer them.",
 }
 
 # Gaps behind a caveat, for runs whose reports predate the count that detects them.
-CAVEAT_GAPS = {"digitalocean": ("G29", "G32")}
+CAVEAT_GAPS = {"digitalocean": ("G29", "G33")}
 
 # Gaps a run hits, by the FER code a workaround reports or by text in the failing stage.
 GAP_CODES = {

@@ -1528,12 +1528,12 @@
           "blocking": false
         },
         {
-          "id": "G32",
+          "id": "G33",
           "title": "Know when an operation was not read (digitalocean: all 858 operations are `{$ref: resources/....yml}`, an Operation Object written as a reference to another file)",
           "blocking": false
         }
       ],
-      "caveat": "All 858 operations are $refs into sibling files, which are not fetched (G29); Forge reads each as an operation with no parameters or responses (G32), so the methods are generated empty and the mock server cannot answer them."
+      "caveat": "All 858 operations are $refs into sibling files, which are not fetched (G29); Forge reads each as an operation with no parameters or responses (G33), so the methods are generated empty and the mock server cannot answer them."
     },
     {
       "name": "discord",
