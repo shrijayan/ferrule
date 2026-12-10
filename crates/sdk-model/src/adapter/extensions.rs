@@ -105,6 +105,9 @@ pub struct MethodExtensions {
     pub only: Option<Vec<String>>,
 }
 
+/// The converter's note of the normalization rules it applied: informational, never read.
+const NORMALIZED: &str = "x-ferrule-normalized";
+
 /// Operation-level extensions the adapter reads. Root and schema ones never reach it.
 const KNOWN: [&str; 15] = [
     "x-ferrule-resource",
@@ -290,7 +293,7 @@ fn param_names(map: &[Purpose]) -> bool {
 pub fn read_method_extensions(extensions: &[(&str, &Json)], pointer: &str) -> Result<MethodExtensions, FerruleError> {
     let mut found: Vec<(&str, &Json)> = Vec::new();
     for &(key, value) in extensions {
-        if !key.starts_with("x-ferrule-") {
+        if !key.starts_with("x-ferrule-") || key == NORMALIZED {
             continue;
         }
         if !KNOWN.contains(&key) {

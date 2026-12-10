@@ -105,6 +105,9 @@ pub struct MethodExtensions {
     pub style: SdkStyle,
 }
 
+/// The converter's note of the normalization rules it applied: informational, never read.
+const NORMALIZED: &str = "x-ferrule-normalized";
+
 /// Operation-level extensions this plugin accepts. Root and schema ones never reach a plugin.
 /// `x-ferrule-targets` and `x-ferrule-targets-only` (ADR 0003, per-target amendment) are for
 /// other languages: Python reads neither, except to leave out models not generated for it.
@@ -289,7 +292,7 @@ fn param_names(map: &[(String, String)]) -> bool {
 pub fn read_method_extensions(extensions: &[(&str, &Json)], pointer: &str) -> Result<MethodExtensions, FerruleError> {
     let mut found: Vec<(&str, &Json)> = Vec::new();
     for &(key, value) in extensions {
-        if !key.starts_with("x-ferrule-") {
+        if !key.starts_with("x-ferrule-") || key == NORMALIZED {
             continue;
         }
         if !KNOWN.contains(&key) {
