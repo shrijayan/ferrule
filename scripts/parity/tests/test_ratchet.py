@@ -19,42 +19,42 @@ def api(breaking: int | None) -> dict[str, object]:
     return {"breaking": breaking, "additive": 0}
 
 
-def tests(status: str = "passed", passed: int = 10) -> dict[str, object]:
+def outcome(status: str = "passed", passed: int = 10) -> dict[str, object]:
     return {"status": status, "passed": passed, "failed": 0, "errors": 0}
 
 
 def test_without_a_floor_needs_zero_breaking_and_passing_tests() -> None:
-    assert judge(api(0), tests(), None) == []
+    assert judge(api(0), outcome(), None) == []
     assert judge(api(0), {"status": "skipped"}, None) == []
-    assert judge(api(1), tests(), None) == ["breaking 1, want 0"]
-    assert judge(api(0), tests("pytest exit 1"), None) == ["tests: pytest exit 1"]
-    assert judge(api(None), tests(), None) == ["verify failed"]
+    assert judge(api(1), outcome(), None) == ["breaking 1, want 0"]
+    assert judge(api(0), outcome("pytest exit 1"), None) == ["tests: pytest exit 1"]
+    assert judge(api(None), outcome(), None) == ["verify failed"]
 
 
 def test_a_floor_allows_known_gaps() -> None:
     floor = Floor(breaking=5, passed=8)
-    assert judge(api(5), tests("pytest exit 1", 8), floor) == []
-    assert judge(api(3), tests("passed", 9), floor) == []
+    assert judge(api(5), outcome("pytest exit 1", 8), floor) == []
+    assert judge(api(3), outcome("passed", 9), floor) == []
     assert judge(api(0), {"status": "skipped"}, floor) == []
 
 
 def test_a_floor_catches_regressions() -> None:
     floor = Floor(breaking=5, passed=8)
-    assert judge(api(6), tests(passed=8), floor) == ["breaking 6, ratchet allows 5"]
-    assert judge(api(5), tests("timeout", 0), floor) == [
+    assert judge(api(6), outcome(passed=8), floor) == ["breaking 6, ratchet allows 5"]
+    assert judge(api(5), outcome("timeout", 0), floor) == [
         "0 tests passed (timeout), ratchet wants at least 8"
     ]
-    assert judge(api(None), tests(), floor) == ["verify failed"]
+    assert judge(api(None), outcome(), floor) == ["verify failed"]
 
 
 def test_hints_say_when_to_tighten() -> None:
     floor = Floor(breaking=5, passed=8)
-    assert hints(api(5), tests(passed=8), floor) == []
-    assert hints(api(3), tests(passed=9), floor) == [
+    assert hints(api(5), outcome(passed=8), floor) == []
+    assert hints(api(3), outcome(passed=9), floor) == [
         "breaking 3 is below the ratchet's 5: lower it",
         "9 tests passed, above the ratchet's 8: raise it",
     ]
-    assert hints(api(0), tests(), None) == []
+    assert hints(api(0), outcome(), None) == []
 
 
 def test_load(tmp_path: Path) -> None:

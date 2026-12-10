@@ -16,7 +16,8 @@ it with ``cargo build --release -p ferrule-gen``).
 4. copy the oracle's tests/ into the generated tree, build a uv venv with the generated
    package plus the oracle's dev dependencies by name (no oracle scripts or hooks run),
    start the pinned mock server against the oracle spec and run pytest;
-5. write reports/parity/<oracle>.json.
+5. write reports/parity/<oracle>.json;
+6. exit 1 if the result is worse than the oracle's floor in ratchet.json (ratchet.py).
 
 The report is written even when a step fails; the step's error is recorded in it.
 """
@@ -43,6 +44,7 @@ from ferrule.errors import FerruleError
 from ferrule.generate import GenerateRequest, generate, resolve_tools, symlinks, tree_digest
 from ferrule.verify import verify
 from oracles.fetch import CACHE, parse_manifest, spec_file
+from scripts.parity import ratchet
 from scripts.parity.harness import (
     MOCK_HOST,
     MOCK_PORT,
@@ -313,7 +315,7 @@ def run_tests_owned(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the harness for one oracle; exit 0 only on 0 breaking and passing tests."""
+    """Run the harness for one oracle; exit 0 when it is no worse than its ratchet floor."""
     parser = argparse.ArgumentParser(
         prog="parity", description=__doc__.splitlines()[0] if __doc__ else None
     )
@@ -381,8 +383,13 @@ def main(argv: list[str] | None = None) -> int:
         f"{tests.get('failed', 0)} failed, {tests.get('errors', 0)} errors ({tests['status']})\n"
         f"report: {dest.relative_to(ROOT)}\n",
     )
-    ok = api["breaking"] == 0 and tests["status"] in {"passed", "skipped"}
-    return 0 if ok else 1
+    floor = ratchet.load().get(pair.config.group)
+    for hint in ratchet.hints(api, tests, floor):
+        sys.stdout.write(f"ratchet: {hint} in {ratchet.RATCHET.relative_to(ROOT)}\n")
+    problems = ratchet.judge(api, tests, floor)
+    for problem in problems:
+        sys.stdout.write(f"FAIL {pair.config.group}: {problem}\n")
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
