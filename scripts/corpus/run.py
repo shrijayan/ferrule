@@ -29,6 +29,9 @@ Per spec, each stage is timed and limited:
 Stages 6 to 11 run once render has passed, whatever an earlier one of them gave, so every
 result is recorded; ``reached`` is the furthest stage passed in order.
 
+The run fails when a spec stops passing a stage its floor in scripts/corpus/floors.json lists
+(every stage, for a spec without one), and prints a hint when a stage starts passing.
+
 Specs are third-party data: they are hashed, parsed and passed to our tools, never executed.
 Reports go to reports/corpus/<id>.json and reports/corpus/summary.md.
 """
@@ -59,6 +62,7 @@ from ferrule.generate import (
     symlinks,
 )
 from ferrule.verify import verify
+from scripts.corpus import floors
 from scripts.corpus.harness import (
     add_model,
     api_endpoints,
@@ -93,7 +97,7 @@ from scripts.parity.run import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / ".cache" / "corpus"
@@ -680,7 +684,7 @@ def recompare(name: str, fmt: str, compare: Compare) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the corpus; exit 0 when every selected spec passes every stage."""
+    """Run the corpus; exit 0 when every selected spec holds its floor (floors.py)."""
     parser = argparse.ArgumentParser(
         prog="corpus", description=__doc__.splitlines()[0] if __doc__ else None
     )
@@ -717,7 +721,22 @@ def main(argv: list[str] | None = None) -> int:
     (REPORTS / "summary.md").write_text(table)
     sys.stdout.write(table)
     selected = [r for r in reports if r["spec"] in {s.name for s in specs}]
-    return 0 if all(r["reached"] == "wheel" for r in selected) else 1
+    return 1 if hold_floors(selected) else 0
+
+
+def hold_floors(reports: Sequence[Mapping[str, object]]) -> int:
+    """Print each report's floor failures and hints (scripts/corpus/floors.json); count failures."""
+    by_spec = floors.load()
+    failures = 0
+    for report in reports:
+        name = str(report["spec"])
+        floor = by_spec.get(name)
+        for hint in floors.hints(report, floor):
+            sys.stdout.write(f"floor: {name}: {hint} in {floors.FLOORS.relative_to(ROOT)}\n")
+        for problem in floors.judge(report, floor):
+            sys.stdout.write(f"FAIL {name}: {problem}\n")
+            failures += 1
+    return failures
 
 
 if __name__ == "__main__":

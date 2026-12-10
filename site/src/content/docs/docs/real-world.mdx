@@ -49,6 +49,12 @@ mostly measures that. Endpoint coverage is the fairer number here. The official 
 read, never imported or run. For the other eleven, there is no Stainless-generated Python SDK to
 compare with, and the reason is shown for each.
 
+**Nightly floors.** `corpus.yml` runs every spec each night. It fails only when a spec stops
+passing a stage listed for it in
+[`scripts/corpus/floors.json`](https://github.com/shrijayan/ferrule/blob/main/scripts/corpus/floors.json),
+and it prints a hint when another stage starts passing. Stages are added as results improve and
+never removed to make a run pass. A spec with no floor must pass every stage.
+
 **Gaps.** Workarounds for the limits of Forge's reader are listed in
 [`docs/forge-gaps.md`](https://github.com/shrijayan/ferrule/blob/main/docs/forge-gaps.md), and each
 spec shows the gaps it hit. A gap marked *blocking* stopped that spec.

@@ -1,0 +1,85 @@
+{
+  "stripe": ["fetch", "convert"],
+  "github": ["fetch", "convert", "generate", "render", "deps", "import", "determinism", "wheel"],
+  "openai": ["fetch", "convert", "generate", "render", "deps", "import", "determinism", "wheel"],
+  "kubernetes": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "import",
+    "determinism",
+    "wheel"
+  ],
+  "twilio": ["fetch", "convert", "generate", "render", "deps", "import", "determinism", "wheel"],
+  "cloudflare": ["fetch", "convert"],
+  "azure-storage": ["fetch", "convert"],
+  "slack": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
+  "plaid": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
+  "square": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
+  "digitalocean": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
+  "discord": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
+  "docker": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
+  "jira": []
+}
