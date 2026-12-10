@@ -1,5 +1,5 @@
 {
-  "sha256": "9aa421f2568456ccf90c2fd42df5d16c123c4f80eeeeef608aa8d52bf50aea8b",
+  "sha256": "fdf034e70bf1d57b7b07bbc39de584ee3000eb4a2b4a0031c02f30649b270b90",
   "root": {
     "x-ferrule-client": {
       "defaultEnvironment": "production",
@@ -55,6 +55,39 @@
       "pythonEdition": "python.2025-10-08",
       "version": 1
     },
+    "x-ferrule-page-schemes": [
+      {
+        "kind": "cursor",
+        "name": "openai_cursor_page",
+        "request": [
+          {
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "name": "after",
+            "purpose": "next_cursor_param",
+            "type": "string"
+          }
+        ],
+        "response": [
+          {
+            "name": "data",
+            "purpose": "items",
+            "type": "array"
+          },
+          {
+            "name": "has_more",
+            "type": "boolean"
+          },
+          {
+            "name": "last_id",
+            "purpose": "next_cursor_field",
+            "type": "string"
+          }
+        ]
+      }
+    ],
     "x-ferrule-targets": {
       "go": {
         "edition": "go.2025-10-08",
@@ -1656,6 +1689,7 @@
           "production_repo": "ogx-ai/ogx-client-python"
         }
       },
+      "x-ferrule-unwrap": "data",
       "x-forge-group-name": [
         "routes"
       ],
@@ -2276,6 +2310,7 @@
           "production_repo": "ogx-ai/ogx-client-python"
         }
       },
+      "x-ferrule-unwrap": "data",
       "x-forge-group-name": [
         "prompts"
       ],
@@ -2554,6 +2589,7 @@
           "production_repo": "ogx-ai/ogx-client-python"
         }
       },
+      "x-ferrule-unwrap": "data",
       "x-forge-group-name": [
         "prompts",
         "versions"
@@ -2601,6 +2637,7 @@
           "production_repo": "ogx-ai/ogx-client-python"
         }
       },
+      "x-ferrule-unwrap": "data",
       "x-forge-group-name": [
         "providers"
       ],
@@ -4156,6 +4193,7 @@
           "production_repo": "ogx-ai/ogx-client-python"
         }
       },
+      "x-ferrule-unwrap": "data",
       "x-forge-group-name": [
         "alpha",
         "admin"
@@ -4205,6 +4243,7 @@
           "production_repo": "ogx-ai/ogx-client-python"
         }
       },
+      "x-ferrule-unwrap": "data",
       "x-forge-group-name": [
         "alpha",
         "admin"
@@ -4352,6 +4391,7 @@
           "production_repo": "ogx-ai/ogx-client-python"
         }
       },
+      "x-ferrule-unwrap": "data",
       "x-forge-group-name": [
         "alpha",
         "inference"
