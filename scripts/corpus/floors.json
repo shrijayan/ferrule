@@ -1,5 +1,15 @@
 {
-  "stripe": ["fetch", "convert"],
+  "stripe": [
+    "fetch",
+    "convert",
+    "generate",
+    "render",
+    "deps",
+    "ruff",
+    "import",
+    "determinism",
+    "wheel"
+  ],
   "github": [
     "fetch",
     "convert",
