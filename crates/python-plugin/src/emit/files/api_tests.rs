@@ -289,6 +289,17 @@ fn method_tests(ctx: &mut Ctx<'_>, m: &FilesMethod, mode: Mode, tests: &mut Vec<
     call_tests(ctx, m, mode, tests, ("_overload_2", true), &required_on, &all_on);
 }
 
+/// The variable a test assigns the call's result to: never `fixture`, the client it calls through.
+fn result_name(variable: &str, fixture: &str, streamed: bool) -> String {
+    if streamed {
+        format!("{variable}_stream")
+    } else if variable == fixture {
+        format!("{fixture}_")
+    } else {
+        variable.to_owned()
+    }
+}
+
 /// The method, raw, streaming and path-parameter tests of one call shape: `suffix` names them,
 /// and `streamed` closes the `Stream` the call returns instead of checking a model.
 fn call_tests(
@@ -317,14 +328,7 @@ fn call_tests(
     let sig = |name: &str| format!("{skip}    @parametrize\n    {def} {name}{suffix}(self, {cl}: {ty}) -> None:");
     let target = format!("{cl}.{}", ctx.accessor);
     let name = &m.name;
-    let v = if streamed {
-        format!("{}_stream", ctx.variable)
-    } else if ctx.variable == cl {
-        // The result must not shadow the fixture the call goes through.
-        format!("{cl}_")
-    } else {
-        ctx.variable.to_owned()
-    };
+    let v = result_name(ctx.variable, cl, streamed);
     let v = v.as_str();
     // A method whose only parameter is one path parameter is called with it positionally.
     let pos = m.params.len() == 1;
