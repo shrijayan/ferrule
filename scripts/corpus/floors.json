@@ -54,15 +54,7 @@
     "determinism",
     "wheel"
   ],
-  "cloudflare": [
-    "fetch",
-    "convert",
-    "generate",
-    "render",
-    "deps",
-    "determinism",
-    "wheel"
-  ],
+  "cloudflare": ["fetch", "convert", "generate", "render", "deps", "determinism", "wheel"],
   "azure-storage": ["fetch", "convert"],
   "slack": [
     "fetch",
