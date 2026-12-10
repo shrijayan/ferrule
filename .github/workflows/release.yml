@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # One component, one version, one vX.Y.Z tag and release (ADR 0021).
+  # One component, one version, one vX.Y.Z tag and release (ADR 0022).
   release-please:
     name: release-please
     # workflow_dispatch can target any branch; only main may release.
@@ -127,7 +127,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: gh release upload "$TAG" dist/* --repo "$REPO" --clobber
 
-  # The Python CLI and runtime, at the same version, until the CLI is ported (ADR 0021).
+  # The Python CLI and runtime, at the same version, until the CLI is ported (ADR 0022).
   build-python:
     name: build python (${{ matrix.package }})
     needs: release-please

@@ -3,7 +3,7 @@ title: Commands
 description: Every ferrule command, its flags and its exit codes.
 ---
 
-Ferrule has two entry points while it moves to one binary (ADR 0021). `ferrule-gen`, installed
+Ferrule has two entry points while it moves to one binary (ADR 0022). `ferrule-gen`, installed
 with `curl -LsSf https://ferrule.cpluz.com/install.sh | sh`, generates Python SDKs on its own
 (see [Without Python](#without-python)). `ferrule` is a Python CLI for everything else; run it
 from a Ferrule checkout with `uv run ferrule …` (see the [quickstart](/docs/quickstart/)).
