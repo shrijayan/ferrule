@@ -172,6 +172,8 @@ def test_real_manifest_config_entries() -> None:
         assert sdk.kind == "sdk"
         assert sdk.license in fetch.LICENSES
     assert all(o.kind == "sdk" for o in fetch.select(oracles, [], "sdk"))
+    lost = {c.name for c in configs if c.spec is not None and c.spec.lost is not None}
+    assert lost == {"opencode-config", "imagekit-config", "knock-config"}
 
 
 def test_parses_proven_config_pair() -> None:
@@ -321,7 +323,7 @@ def test_lost_spec_is_never_downloaded(tmp_path: Path) -> None:
     def refuse(url: str) -> bytes:
         raise AssertionError(url)
 
-    with pytest.raises(fetch.SpecLost, match=LOST):
+    with pytest.raises(fetch.SpecLostError, match=LOST):
         fetch.fetch_spec(lost_config(), tmp_path, tmp_path / "cache", refuse)
 
 

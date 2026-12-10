@@ -17,9 +17,12 @@ import json
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
-from oracles.fetch import Oracle, parse_manifest
+from oracles.fetch import Oracle, parse_manifest, spec_available
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -112,9 +115,11 @@ def build_board(reports: dict[str, object], oracles: list[Oracle], generated: st
     return json.dumps([asdict(r) for r in rows], indent=2) + "\n"
 
 
-def config_groups(oracles: list[Oracle]) -> list[str]:
-    """Return the groups that have a config oracle, i.e. the ones parity can regenerate."""
-    return sorted({o.group for o in oracles if o.kind == "config"})
+def config_groups(
+    oracles: list[Oracle], available: Callable[[Oracle], bool] = spec_available
+) -> list[str]:
+    """Return the groups parity can regenerate: a config oracle whose spec can be had."""
+    return sorted({o.group for o in oracles if o.kind == "config" and available(o)})
 
 
 def main(argv: list[str] | None = None) -> int:

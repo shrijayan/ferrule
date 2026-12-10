@@ -81,7 +81,7 @@ def test_config_groups() -> None:
 def test_config_groups_leave_out_lost_specs() -> None:
     lost = Spec(path=None, url="https://x/a.yml", md5="0" * 32, lost="gone")
     gone = dataclasses.replace(oracle("gone-config", "gone", "config", "g/c"), spec=lost)
-    assert config_groups([*ORACLES, gone], lambda _o: False) == ["acme"]
+    assert config_groups([*ORACLES, gone]) == ["acme"]
     assert config_groups([*ORACLES, gone], lambda _o: True) == ["acme", "gone"]
 
 

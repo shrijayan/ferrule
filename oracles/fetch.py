@@ -79,6 +79,10 @@ class VerifyError(RuntimeError):
     """A checkout does not match the manifest."""
 
 
+class SpecLostError(VerifyError):
+    """A config oracle's spec URL is gone and no cached copy has its md5."""
+
+
 @dataclass(frozen=True, slots=True)
 class Spec:
     """Where a config oracle's OpenAPI spec comes from: a file in the checkout or a URL."""
@@ -86,6 +90,7 @@ class Spec:
     path: str | None
     url: str | None
     md5: str
+    lost: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,8 +181,8 @@ def _parse_spec(name: str, raw: object, verify_md5: dict[str, str]) -> Spec:
             msg = f"{name}: spec.path must be a relative path that is also in verify_md5"
             raise ManifestError(msg)
         return Spec(path=path, url=None, md5=verify_md5[path])
-    if sorted(spec) == ["md5", "url"]:
-        url, digest = spec["url"], spec["md5"]
+    if sorted(spec) in (["md5", "url"], ["lost", "md5", "url"]):
+        url, digest, lost = spec["url"], spec["md5"], spec.get("lost")
         if not isinstance(url, str) or urllib.parse.urlsplit(url).scheme != "https":
             msg = f"{name}: spec.url must be an https URL"
             raise ManifestError(msg)
@@ -187,8 +192,11 @@ def _parse_spec(name: str, raw: object, verify_md5: dict[str, str]) -> Spec:
         if not isinstance(digest, str) or not MD5_RE.match(digest):
             msg = f"{name}: spec.md5 must be a 32-char md5 hex digest"
             raise ManifestError(msg)
-        return Spec(path=None, url=url, md5=digest)
-    msg = f"{name}: spec must have exactly 'path', or exactly 'url' and 'md5'"
+        if "lost" in spec and (not isinstance(lost, str) or not lost.strip()):
+            msg = f"{name}: spec.lost must say when and why the URL stopped working"
+            raise ManifestError(msg)
+        return Spec(path=None, url=url, md5=digest, lost=cast("str | None", lost))
+    msg = f"{name}: spec must have exactly 'path', or 'url' and 'md5' (and optionally 'lost')"
     raise ManifestError(msg)
 
 
@@ -602,6 +610,12 @@ def fetch_spec(
     target = spec_file(oracle, dest, cache)
     spec = cast("Spec", oracle.spec)
     if spec.url is not None and not (target.is_file() and _md5(target.read_bytes()) == spec.md5):
+        if spec.lost is not None:
+            msg = (
+                f"{oracle.name}: spec lost ({spec.lost}); to run it, put a copy with md5 "
+                f"{spec.md5} at {target}"
+            )
+            raise SpecLostError(msg)
         data = fetch(spec.url)
         if _md5(data) != spec.md5:
             msg = f"{oracle.name}: md5({spec.url}) is {_md5(data)}, want {spec.md5}"
@@ -615,6 +629,15 @@ def fetch_spec(
         msg = f"{oracle.name}: md5({target}) is {digest}, want {spec.md5}"
         raise VerifyError(msg)
     return target
+
+
+def spec_available(oracle: Oracle, cache: Path = CACHE) -> bool:
+    """Tell whether parity can run: a lost spec counts only when cached with its md5."""
+    spec = oracle.spec
+    if spec is None or spec.lost is None:
+        return True
+    target = spec_file(oracle, cache / oracle.name, cache)
+    return target.is_file() and _md5(target.read_bytes()) == spec.md5
 
 
 @dataclass(frozen=True, slots=True)
@@ -679,6 +702,8 @@ def main(argv: list[str]) -> int:
             elif sdk_language(oracle) != DEFAULT_LANGUAGE:
                 layout = f", {oracle.layout} layout" if oracle.layout else ""
                 extra = f" ({oracle.language}{layout}; {oracle.paired} with {oracle.pairs_with})"
+        except SpecLostError as exc:
+            sys.stdout.write(f"skip {exc}\n")
         except (VerifyError, OSError, subprocess.CalledProcessError) as exc:
             detail = exc.stderr if isinstance(exc, subprocess.CalledProcessError) else exc
             sys.stderr.write(f"FAIL {oracle.name}: {detail}\n")
