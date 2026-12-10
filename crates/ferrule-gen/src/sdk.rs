@@ -111,7 +111,7 @@ fn generate(args: &SdkArgs, ruff: &str, stderr: &mut dyn Write) -> Result<Genera
     let spec: serde_json::Value = serde_json::from_str(&annotated).map_err(|err| step_failed("generate", &err))?;
     check_no_pagination(&spec)?;
     let forge: forge::Forge = serde_json::from_str(&annotated).map_err(|err| step_failed("generate", &err))?;
-    forge::run(&forge, &PythonPlugin::default())
+    forge::Plugin::generate(&PythonPlugin::default(), &forge)
         .and_then(|files| forge::write(&args.out, files))
         .map_err(|err| step_failed("generate", &err))?;
 
