@@ -491,3 +491,10 @@ fn visits_integer_like_keys_first_as_javascript_does() {
     let keys: Vec<&str> = c.default_headers.iter().map(|(k, _)| k.as_str()).collect();
     assert_eq!(keys, ["2", "10", "b"]);
 }
+
+#[test]
+fn ignores_the_converters_normalization_note() {
+    // The converter notes the rules it applied, e.g. a rewritten `x-fern-sdk-method-name`.
+    let ext = with("x-ferrule-normalized", Some(json!(["vendor-extensions"])));
+    assert_eq!(code(read(&ext)), "none");
+}
