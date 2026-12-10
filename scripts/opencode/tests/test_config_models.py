@@ -180,3 +180,96 @@ def test_model_entries_leave_out_the_envelopes_the_sdk_unwraps() -> None:
         },
     }
     assert model_entries(spec) == [("holder", "Holder"), ("shared", "Shared")]
+
+
+def operation(tag: str, *client_path: str, unwrap: bool = False) -> Json:
+    op: Json = {"tags": [tag], "x-opencode-client-path": list(client_path), "responses": {}}
+    if unwrap:
+        op["x-opencode-unwrap-data"] = True
+    return op
+
+
+TREE_CONFIG = """\
+organization:
+  name: opencode
+readme:
+  title: x
+resources:
+  # <ferrule:models> written by scripts/opencode/config_models.py
+  # </ferrule:models>
+  generate:
+    methods:
+      text:
+        endpoint: post /api/generate
+        skip_test_reason: "kept"
+  permission:
+    methods:
+      reply: post /api/permission/{id}/reply
+    subresources:
+      request_:
+        methods:
+          list: get /api/permission/request
+  gone:
+    methods:
+      list: get /api/gone
+"""
+
+
+def test_an_encoded_schema_with_a_decoded_twin_keeps_its_suffix() -> None:
+    names = frozenset({"Artifact.ProviderID", "Artifact.ProviderIDEncoded", "Config.InfoEncoded"})
+    assert python_name("Artifact.ProviderIDEncoded", names) == "ArtifactProviderIDEncoded"
+    assert python_name("Artifact.ProviderID", names) == "ArtifactProviderID"
+    assert python_name("Config.InfoEncoded", names) == "ConfigInfo"
+    assert python_name("Session.NotFoundErrorEncoded", names) == "SessionNotFoundErrorBody"
+
+
+def test_the_resource_tree_follows_the_spec() -> None:
+    # A new operation lands where its tag and client path put it, a moved endpoint keeps its
+    # method's settings, and a method whose endpoint is gone is dropped.
+    spec: Json = {
+        "paths": {
+            "/api/generate/text": {"post": operation("generate", "text")},
+            "/api/permission/{id}/reply": {"post": operation("permission", "reply")},
+            "/api/permission/request": {"get": operation("permission", "request", "list")},
+            "/api/permission/request/{id}": {"get": operation("permission", "request", "get")},
+            "/api/experimental/blob/{blobID}": {
+                "get": operation("experimental", "blob", "get", unwrap=True)
+            },
+            "/api/session/{id}/context": {"get": operation("session", "contextRaw")},
+        }
+    }
+
+    result = apply(TREE_CONFIG, spec)
+
+    assert result.split("# </ferrule:models>\n", 1)[1] == (
+        "  generate:\n"
+        "    methods:\n"
+        "      text:\n"
+        "        endpoint: post /api/generate/text\n"
+        '        skip_test_reason: "kept"\n'
+        "  permission:\n"
+        "    methods:\n"
+        "      reply: post /api/permission/{id}/reply\n"
+        "    subresources:\n"
+        "      request_:\n"
+        "        methods:\n"
+        "          list: get /api/permission/request\n"
+        "          get: get /api/permission/request/{id}\n"
+        "  experimental:\n"
+        "    subresources:\n"
+        "      blob:\n"
+        "        methods:\n"
+        "          get:\n"
+        "            endpoint: get /api/experimental/blob/{blobID}\n"
+        "            unwrap_response: data\n"
+        "  session:\n"
+        "    methods:\n"
+        "      context_raw: get /api/session/{id}/context\n"
+    )
+    assert apply(result, spec) == result
+
+
+def test_an_operation_without_a_client_path_is_an_error() -> None:
+    spec: Json = {"paths": {"/api/x": {"get": {"tags": ["x"], "responses": {}}}}}
+    with pytest.raises(ModelsError, match="get /api/x"):
+        apply(TREE_CONFIG, spec)
