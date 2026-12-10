@@ -4,8 +4,11 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
+import io
 import json
+import re
 import subprocess
 from typing import TYPE_CHECKING
 
@@ -134,3 +137,30 @@ def test_matrix_lists_every_tier1_spec() -> None:
     script = fetch.ROOT.parent / "scripts" / "ci" / "corpus-matrix.sh"
     out = subprocess.run(["bash", str(script)], capture_output=True, text=True, check=False)  # noqa: S603, S607
     assert out.stdout == f"specs={json.dumps(TIER1)}\n", out.stderr
+
+
+class FakeResponse(io.BytesIO):
+    def __init__(self, body: bytes, headers: dict[str, str]) -> None:
+        super().__init__(body)
+        self.headers = headers
+
+
+def test_fetch_decodes_a_gzip_content_encoding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The Wayback Machine serves its snapshots gzip-encoded whatever the request asks for.
+    body = b'{"openapi": "3.0.1"}'
+    entry = spec(sha256=hashlib.sha256(body).hexdigest(), url="https://example.invalid/x.json")
+    entry["source"] = None
+    parsed = fetch.parse_manifest(doc([entry])).tier1[0]
+    response = FakeResponse(gzip.compress(body), {"Content-Encoding": "gzip"})
+    monkeypatch.setattr(fetch.urllib.request, "urlopen", lambda *_a, **_k: response)
+    assert fetch.fetch_spec(parsed, tmp_path).read_bytes() == body
+
+
+def test_a_spec_without_a_git_source_is_pinned_to_a_snapshot() -> None:
+    # Atlassian replaces its file in place; an archived snapshot never changes.
+    manifest = fetch.parse_manifest(fetch.MANIFEST.read_text(encoding="utf-8"))
+    for s in manifest.tier1:
+        if s.source_sha is None:
+            assert re.fullmatch(r"https://web\.archive\.org/web/\d{14}id_/https://.+", s.url), s.url
