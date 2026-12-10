@@ -681,6 +681,43 @@ fn one_command_refuses_a_paginated_sdk() {
     assert!(!out.join("src").exists());
 }
 
+/// The one-command form leaves out an operation no stainless.yml method binds, as the
+/// annotated-spec form does, though Forge would name a method after its `operationId`.
+#[cfg(unix)]
+#[test]
+fn one_command_leaves_out_operations_the_config_does_not_bind() {
+    let tools = scratch("one-command-unbound");
+    let ruff = fake_ruff(&tools, 0);
+    let fixture = plugin_dir().join("tests/environments");
+    let spec = fs::read_to_string(fixture.join("openapi.yml")).expect("spec");
+    let unbound = spec.replacen(
+        "paths:\n",
+        "paths:\n  /metrics:\n    get:\n      operationId: metrics\n      responses:\n        '200': {description: ok}\n",
+        1,
+    );
+    assert_ne!(unbound, spec);
+    let unbound_spec = tools.join("openapi.yml");
+    fs::write(&unbound_spec, unbound).expect("write");
+    let run = bin()
+        .args(["generate", "--spec"])
+        .arg(&unbound_spec)
+        .arg("--config")
+        .arg(fixture.join("stainless.yml"))
+        .arg("--out")
+        .arg(tools.join("unbound"))
+        .env("FERRULE_RUFF", &ruff)
+        .current_dir(&*tools)
+        .output()
+        .expect("runs");
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    let plain = one_command(&tools, &tools.join("plain"), &ruff);
+    assert!(plain.status.success(), "{}", String::from_utf8_lossy(&plain.stderr));
+    let sources = |dir: &Path| -> Vec<(String, Vec<u8>)> {
+        files(dir).into_iter().filter(|(p, _)| p.starts_with("src/")).collect()
+    };
+    assert_eq!(sources(&tools.join("unbound")), sources(&tools.join("plain")));
+}
+
 #[cfg(unix)]
 #[test]
 fn one_command_is_deterministic() {
