@@ -118,8 +118,10 @@ def build_board(reports: dict[str, object], oracles: list[Oracle], generated: st
 def config_groups(
     oracles: list[Oracle], available: Callable[[Oracle], bool] = spec_available
 ) -> list[str]:
-    """Return the groups parity can regenerate: a config oracle whose spec can be had."""
-    return sorted({o.group for o in oracles if o.kind == "config" and available(o)})
+    """Return the groups parity can regenerate: a Python-paired config whose spec can be had."""
+    return sorted(
+        {o.group for o in oracles if o.kind == "config" and o.pairs_with and available(o)}
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
