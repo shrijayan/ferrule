@@ -89,3 +89,9 @@ branch three ways, so edits to generated files survive too.
    OpenCode release and pins Ferrule with `FERRULE_REF`; bump that pin to ship a Ferrule fix.
 5. Golden digests changed by the pagination-scheme and unwrap extensions (honcho, knock,
    knock-mgmt, ogx) need a human review.
+6. Formatting depends on the ruff on `PATH`: ruff 0.12 and 0.17 format Markdown code blocks
+   differently, so a regeneration with another ruff than the SDK's last one drifts. The action
+   pins ruff 0.17.1; `ferrule generate` neither checks the version nor records it in
+   `ferrule.lock`.
+7. Generated `examples/` scripts print values CodeQL flags as clear-text logging of sensitive
+   data (false positives, dismissed in the SDK); Stainless examples do the same.
