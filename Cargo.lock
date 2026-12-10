@@ -102,6 +102,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cloudflare-forge"
+version = "0.4.0"
+source = "git+https://github.com/cloudflare/forge.git?rev=8d83a11f34ed1070b50a8d5c4fc83829e8a50d6b#8d83a11f34ed1070b50a8d5c4fc83829e8a50d6b"
+dependencies = [
+ "rayon",
+ "serde",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -211,9 +220,9 @@ dependencies = [
 name = "ferrule-csharp-plugin"
 version = "0.1.0"
 dependencies = [
+ "cloudflare-forge",
  "ferrule-converter",
  "ferrule-sdk-model",
- "forge",
  "serde_json",
 ]
 
@@ -221,6 +230,7 @@ dependencies = [
 name = "ferrule-gen"
 version = "0.1.0"
 dependencies = [
+ "cloudflare-forge",
  "ferrule-converter",
  "ferrule-csharp-plugin",
  "ferrule-go-plugin",
@@ -231,7 +241,6 @@ dependencies = [
  "ferrule-rust-plugin",
  "ferrule-sdk-model",
  "ferrule-ts-plugin",
- "forge",
  "serde_json",
  "sha2",
 ]
@@ -240,9 +249,9 @@ dependencies = [
 name = "ferrule-go-plugin"
 version = "0.1.0"
 dependencies = [
+ "cloudflare-forge",
  "ferrule-converter",
  "ferrule-sdk-model",
- "forge",
  "serde_json",
 ]
 
@@ -250,9 +259,9 @@ dependencies = [
 name = "ferrule-jvm-plugin"
 version = "0.1.0"
 dependencies = [
+ "cloudflare-forge",
  "ferrule-converter",
  "ferrule-sdk-model",
- "forge",
  "serde_json",
 ]
 
@@ -260,9 +269,9 @@ dependencies = [
 name = "ferrule-php-plugin"
 version = "0.1.0"
 dependencies = [
+ "cloudflare-forge",
  "ferrule-converter",
  "ferrule-sdk-model",
- "forge",
  "serde_json",
 ]
 
@@ -270,7 +279,7 @@ dependencies = [
 name = "ferrule-python-plugin"
 version = "0.1.0"
 dependencies = [
- "forge",
+ "cloudflare-forge",
  "serde_json",
 ]
 
@@ -278,9 +287,9 @@ dependencies = [
 name = "ferrule-ruby-plugin"
 version = "0.1.0"
 dependencies = [
+ "cloudflare-forge",
  "ferrule-converter",
  "ferrule-sdk-model",
- "forge",
  "serde_json",
 ]
 
@@ -288,9 +297,9 @@ dependencies = [
 name = "ferrule-rust-plugin"
 version = "0.1.0"
 dependencies = [
+ "cloudflare-forge",
  "ferrule-converter",
  "ferrule-sdk-model",
- "forge",
  "serde_json",
 ]
 
@@ -298,9 +307,9 @@ dependencies = [
 name = "ferrule-sdk-model"
 version = "0.1.0"
 dependencies = [
+ "cloudflare-forge",
  "ferrule-converter",
  "ferrule-python-plugin",
- "forge",
  "serde",
  "serde_json",
 ]
@@ -309,9 +318,9 @@ dependencies = [
 name = "ferrule-ts-plugin"
 version = "0.1.0"
 dependencies = [
+ "cloudflare-forge",
  "ferrule-converter",
  "ferrule-sdk-model",
- "forge",
  "serde_json",
 ]
 
@@ -326,15 +335,6 @@ name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
-
-[[package]]
-name = "forge"
-version = "0.1.0"
-source = "git+https://github.com/cloudflare/forge.git?rev=68134895e81dd3a0a005981b05a3c5e0baaff3f9#68134895e81dd3a0a005981b05a3c5e0baaff3f9"
-dependencies = [
- "rayon",
- "serde",
-]
 
 [[package]]
 name = "getrandom"

@@ -558,7 +558,11 @@ fn builds_nested_resources_and_returns_none_without_operations() {
     o.remove("x-forge-method-name");
     assert_eq!(model(&none).expect("converts"), None);
     let f = forge(&doc(&json!({}), &json!({})));
-    let group = f.groups().next().expect("a group");
+    // Forge's first group is the root, which holds no methods here.
+    let group = f
+        .groups()
+        .find(|g| g.methods().len() > 0)
+        .expect("a group with methods");
     assert!(group_to_model(group).expect("converts").is_some());
 }
 

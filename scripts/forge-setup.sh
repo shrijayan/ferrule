@@ -6,7 +6,7 @@ set -euo pipefail
 
 FORGE_REPO="https://github.com/cloudflare/forge.git"
 # Keep in step with the `rev` of the forge dependency in Cargo.toml (ADR 0005, ADR 0014).
-FORGE_PIN="68134895e81dd3a0a005981b05a3c5e0baaff3f9"
+FORGE_PIN="8d83a11f34ed1070b50a8d5c4fc83829e8a50d6b"
 # FORGE_REF=latest (forge-canary.yml) checks out Forge's main branch tip instead of the pin.
 FORGE_REF="${FORGE_REF:-$FORGE_PIN}"
 
