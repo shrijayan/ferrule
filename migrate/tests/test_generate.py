@@ -325,9 +325,10 @@ def test_generate_names_the_runtime_after_the_client_class(
             write(client, "class AcmeQA(SyncAPIClient):\n    pass\n")
         return done
 
-    def render(package: str, package_dir: Path, /, *, client_name: str | None = None) -> None:
+    def render(package: str, package_dir: Path, /, **options: object) -> None:
         del package, package_dir
-        seen.append(client_name)
+        client_name = options.get("client_name")
+        seen.append(client_name if isinstance(client_name, str) else None)
 
     generate(request, runner=runner, renderer=render)
     assert seen == ["AcmeQA"]
