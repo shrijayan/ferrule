@@ -53,9 +53,8 @@
           "jsonpath": "$.package[?(@.name.value=='ferrule-converter' || @.name.value=='ferrule-csharp-plugin' || @.name.value=='ferrule-gen' || @.name.value=='ferrule-go-plugin' || @.name.value=='ferrule-jvm-plugin' || @.name.value=='ferrule-php-plugin' || @.name.value=='ferrule-python-plugin' || @.name.value=='ferrule-ruby-plugin' || @.name.value=='ferrule-rust-plugin' || @.name.value=='ferrule-sdk-model' || @.name.value=='ferrule-ts-plugin')].version"
         },
         {
-          "type": "toml",
-          "path": "migrate/pyproject.toml",
-          "jsonpath": "$.project.version"
+          "type": "generic",
+          "path": "migrate/pyproject.toml"
         },
         {
           "type": "toml",
@@ -65,7 +64,7 @@
         {
           "type": "toml",
           "path": "uv.lock",
-          "jsonpath": "$.package[?(@.name.value=='ferrule' || @.name.value=='ferrule-runtime')].version"
+          "jsonpath": "$.package[?(@.name.value=='ferrule-cli' || @.name.value=='ferrule-runtime')].version"
         }
       ]
     }

@@ -1,16 +1,20 @@
 [project]
-name = "ferrule"
-version = "0.1.0"
+name = "ferrule-cli"
+version = "0.1.0" # x-release-please-version
 description = "Ferrule: generate, adopt and migrate Stainless-style SDKs."
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
+  "ferrule-runtime==0.1.0", # x-release-please-version
   "griffe==2.4.1",
   "libcst==1.9.0",
 ]
 
 [project.scripts]
 ferrule = "ferrule.cli:main"
+
+[tool.uv.sources]
+ferrule-runtime = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]
