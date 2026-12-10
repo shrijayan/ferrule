@@ -154,7 +154,11 @@ def test_fetch_decodes_a_gzip_content_encoding(
     entry["source"] = None
     parsed = fetch.parse_manifest(doc([entry])).tier1[0]
     response = FakeResponse(gzip.compress(body), {"Content-Encoding": "gzip"})
-    monkeypatch.setattr(fetch.urllib.request, "urlopen", lambda *_a, **_k: response)
+
+    def urlopen(*_args: object, **_kwargs: object) -> FakeResponse:
+        return response
+
+    monkeypatch.setattr(fetch.urllib.request, "urlopen", urlopen)
     assert fetch.fetch_spec(parsed, tmp_path).read_bytes() == body
 
 
