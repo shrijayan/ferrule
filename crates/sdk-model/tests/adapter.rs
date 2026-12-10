@@ -2,7 +2,7 @@
 //! case is a document, since Forge can only be built from one.
 
 use ferrule_sdk_model::model::{Client, Literal, Method, Object, Scalar, Type, TypeRef, Union};
-use ferrule_sdk_model::{FerruleError, forge_to_model, group_to_model};
+use ferrule_sdk_model::{FerruleError, forge_to_model, group_to_model, read_forge};
 use serde_json::{Value, json};
 
 fn base_ext() -> Value {
@@ -686,4 +686,30 @@ fn keeps_the_runtime_style_for_its_target_and_rejects_a_malformed_one() {
     ] {
         assert_eq!(code(model(&style(&bad))), "FER101", "{bad}");
     }
+}
+
+/// Forge names a method from `operationId` when an operation has no `x-forge-method-name`.
+/// [`read_forge`] leaves out the operations the converter did not bind to a method, as Forge did
+/// before, and keeps an operation whose methods are `x-forge-aliases`.
+#[test]
+fn read_forge_leaves_out_operations_the_converter_did_not_bind() {
+    let read = |d: &Value| forge_to_model(&read_forge(&serde_json::to_vec(d).expect("serialises")).expect("reads"));
+    let bound = doc(&json!({}), &json!({}));
+    let mut unbound = bound.clone();
+    unbound["paths"]["/metrics"] = json!({
+        "get": { "operationId": "metrics", "responses": { "200": { "description": "ok" } } }
+    });
+    assert_eq!(code(model(&unbound)), "FER103");
+    assert_eq!(read(&unbound).expect("converts"), model(&bound).expect("converts"));
+
+    let mut aliased = bound.clone();
+    let op = aliased["paths"]["/things/{id}"]["get"]
+        .as_object_mut()
+        .expect("an object");
+    let ext = base_ext();
+    for key in ext.as_object().expect("an object").keys() {
+        op.remove(key);
+    }
+    op.insert("x-forge-aliases".into(), json!([ext]));
+    assert_eq!(read(&aliased).expect("converts"), model(&bound).expect("converts"));
 }

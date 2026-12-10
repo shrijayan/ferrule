@@ -16,7 +16,7 @@ pub mod json;
 pub mod model;
 pub mod target;
 
-pub use adapter::{forge_to_model, group_to_model, methods_to_model};
+pub use adapter::{forge_to_model, group_to_model, methods_to_model, read_forge};
 pub use diagnostics::{FerCode, FerruleError};
 pub use json::to_json;
 pub use model::Client;

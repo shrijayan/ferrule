@@ -80,6 +80,39 @@ fn generates_the_golden_tree() {
     assert_eq!(files(&out), files(&plugin_dir().join("tests/golden/cursor-page")));
 }
 
+/// Forge names a method from `operationId` when an operation has no `x-forge-method-name`. An
+/// operation the converter left unbound (outside every stainless.yml resource) is still not part
+/// of the SDK: the output is the golden tree, not FER103 for its missing `x-ferrule-resource`.
+#[test]
+fn leaves_out_operations_the_converter_did_not_bind() {
+    let dir = scratch("unbound");
+    let fixture = fs::read_to_string(plugin_dir().join("tests/fixtures/cursor-page.json")).expect("fixture");
+    let mut doc: serde_json::Value = serde_json::from_str(&fixture).expect("JSON");
+    doc["paths"]["/metrics"] = serde_json::json!({
+        "get": { "operationId": "metrics", "responses": { "200": { "description": "ok" } } }
+    });
+    let spec = dir.join("unbound.json");
+    fs::write(&spec, serde_json::to_vec(&doc).expect("serialises")).expect("write");
+    let output = bin()
+        .arg("generate")
+        .arg(&spec)
+        .arg("--out")
+        .arg(dir.join("out"))
+        .output()
+        .expect("runs");
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(
+        files(&dir.join("out")),
+        files(&plugin_dir().join("tests/golden/cursor-page"))
+    );
+    let printed = model(&spec);
+    assert!(printed.status.success(), "{}", String::from_utf8_lossy(&printed.stderr));
+    assert_eq!(
+        printed.stdout,
+        model(&plugin_dir().join("tests/fixtures/cursor-page.json")).stdout
+    );
+}
+
 #[test]
 fn reports_plugin_errors_on_stderr_with_exit_code_1() {
     let dir = scratch("bad");
