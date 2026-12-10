@@ -80,7 +80,7 @@ fn compare_trees(actual: &BTreeMap<String, String>, expected: &BTreeMap<String, 
 }
 
 /// The agent context under `src/<pkg>/_agent/` is not part of [`code_files`]; it is checked
-/// through `forge::run` and `agent_files_match_the_golden`.
+/// through `forge_generate_matches_the_goldens` and `agent_files_match_the_golden`.
 fn is_agent_file(path: &str) -> bool {
     path.split('/').nth(2) == Some("_agent")
 }
@@ -139,9 +139,12 @@ fn code_files_are_deterministic() {
 }
 
 #[test]
-fn forge_run_matches_the_goldens() {
+fn forge_generate_matches_the_goldens() {
     for fixture in fixtures() {
-        let files = forge::run(&forge_of(&fixture), &PythonPlugin::default()).expect("generates");
+        let forge = forge_of(&fixture);
+        let files: Vec<_> = forge::Plugin::generate(&PythonPlugin::default(), &forge)
+            .expect("generates")
+            .collect();
         let actual: BTreeMap<String, String> = files
             .into_iter()
             .filter(|f| f.path.starts_with("src/"))

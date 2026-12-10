@@ -22,7 +22,7 @@ fn main() {
     match forge_rev(&text) {
         Some(rev) => println!("cargo:rustc-env=FERRULE_FORGE_REV={rev}"),
         None => panic!(
-            "{}: no `forge` package with a git source pinned to a 40-hex rev",
+            "{}: no `cloudflare-forge` (or `forge`) package with a git source pinned to a 40-hex rev",
             lock.display()
         ),
     }
@@ -65,14 +65,14 @@ fn walk(dir: &Path, prefix: &str, out: &mut Vec<(String, PathBuf)>) {
     }
 }
 
-/// The commit of the `forge` package's git source in a `Cargo.lock`: the text after `#` in
+/// The commit of the Forge package's git source (`cloudflare-forge`, or `forge` before the rename) in a `Cargo.lock`: the text after `#` in
 /// `source = "git+https://...?rev=<rev>#<commit>"`.
 fn forge_rev(lock: &str) -> Option<&str> {
     let mut in_forge = false;
     for line in lock.lines().map(str::trim) {
         if line == "[[package]]" {
             in_forge = false;
-        } else if line == r#"name = "forge""# {
+        } else if line == r#"name = "cloudflare-forge""# || line == r#"name = "forge""# {
             in_forge = true;
         } else if in_forge && let Some(source) = line.strip_prefix("source = \"git+") {
             let rev = source.strip_suffix('"')?.rsplit_once('#')?.1;

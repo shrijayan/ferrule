@@ -11,7 +11,8 @@ publish = false
 
 [workspace.dependencies]
 # Pinned to the same commit as FORGE_PIN in scripts/forge-setup.sh (ADR 0005, ADR 0014).
-forge = { git = "https://github.com/cloudflare/forge.git", rev = "68134895e81dd3a0a005981b05a3c5e0baaff3f9", default-features = false }
+# The package is `cloudflare-forge` (renamed upstream); its library is still `forge`, so the key stays.
+forge = { package = "cloudflare-forge", git = "https://github.com/cloudflare/forge.git", rev = "8d83a11f34ed1070b50a8d5c4fc83829e8a50d6b", default-features = false }
 serde_json = { version = "1.0.151", features = ["preserve_order"] }
 ferrule-converter = { path = "crates/converter" }
 ferrule-python-plugin = { path = "crates/python-plugin" }

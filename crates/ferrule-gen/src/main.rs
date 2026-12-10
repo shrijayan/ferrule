@@ -385,7 +385,7 @@ fn generate(args: &[String], stdout: &mut dyn Write, stderr: &mut dyn Write) -> 
 /// Reads the annotated spec, runs Forge with the plugin and writes the files.
 fn write_sdk(args: &GenerateArgs) -> Result<(), forge::Err> {
     let forge = read(&args.spec)?;
-    forge::write(&args.out, forge::run(&forge, &PythonPlugin::default())?)
+    forge::write(&args.out, forge::Plugin::generate(&PythonPlugin::default(), &forge)?)
 }
 
 /// One file of the TypeScript SDK, for `forge::write`.
@@ -455,7 +455,7 @@ fn write_typescript(args: &GenerateArgs, layout: Option<ferrule_ts_plugin::Layou
         .map(|(p, _)| p.clone())
         .filter(|p| ferrule_ts_plugin::is_executable(p))
         .collect();
-    forge::write(&args.out, files.into_iter().map(|(p, c)| TsFile(p, c)).collect())?;
+    forge::write(&args.out, files.into_iter().map(|(p, c)| TsFile(p, c)))?;
     for p in executable {
         make_executable(&args.out.join(p))?;
     }
@@ -611,10 +611,7 @@ fn write_rust(args: &GenerateArgs) -> Result<(), forge::Err> {
         .filter(|(p, _)| Path::new(p).extension().is_some_and(|e| e == "rs"))
         .map(|(p, _)| args.out.join(p))
         .collect();
-    let files = files
-        .into_iter()
-        .map(|(path, content)| TextFile { path, content })
-        .collect();
+    let files = files.into_iter().map(|(path, content)| TextFile { path, content });
     forge::write(&args.out, files)?;
     rustfmt(&args.out.join("rustfmt.toml"), &sources)
 }
