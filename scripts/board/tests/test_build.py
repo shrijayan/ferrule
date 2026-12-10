@@ -16,7 +16,9 @@ def oracle(name: str, group: str, kind: str, repo: str) -> Oracle:
 
 ORACLES = [
     oracle("acme-python", "acme", "sdk", "acme/acme-python"),
-    oracle("acme-config", "acme", "config", "acme/sdk-config"),
+    dataclasses.replace(
+        oracle("acme-config", "acme", "config", "acme/sdk-config"), pairs_with="acme-python"
+    ),
     oracle("zeta-python", "zeta", "sdk", "zeta/zeta-python"),
 ]
 
@@ -80,9 +82,16 @@ def test_config_groups() -> None:
 
 def test_config_groups_leave_out_lost_specs() -> None:
     lost = Spec(path=None, url="https://x/a.yml", md5="0" * 32, lost="gone")
-    gone = dataclasses.replace(oracle("gone-config", "gone", "config", "g/c"), spec=lost)
-    assert config_groups([*ORACLES, gone]) == ["acme"]
-    assert config_groups([*ORACLES, gone], lambda _o: True) == ["acme", "gone"]
+    gone = dataclasses.replace(
+        oracle("gone-config", "gone", "config", "g/c"), spec=lost, pairs_with="gone-python"
+    )
+    # Another language's config in the same group keeps its spec; parity runs Python only.
+    kept = dataclasses.replace(
+        oracle("gone-csharp-config", "gone", "config", "g/cs"),
+        spec=Spec(path="openapi.yml", url=None, md5="0" * 32),
+    )
+    assert config_groups([*ORACLES, gone, kept]) == ["acme"]
+    assert config_groups([*ORACLES, gone, kept], lambda _o: True) == ["acme", "gone"]
 
 
 def test_main(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
