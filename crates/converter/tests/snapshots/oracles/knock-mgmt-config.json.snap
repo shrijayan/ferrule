@@ -1,5 +1,5 @@
 {
-  "sha256": "f2fe2b9e1934138a869e5979d7313a31c5e996f59ac4f4d5ccc53ade9aeb9b93",
+  "sha256": "0e49a7884125548f454d8b2891ffc52286d00815aa04247e0c0b9c8b5b165244",
   "root": {
     "x-ferrule-client": {
       "defaultEnvironment": "production",
@@ -54,6 +54,46 @@
       "pythonEdition": "python.2025-10-08",
       "version": 1
     },
+    "x-ferrule-page-schemes": [
+      {
+        "kind": "cursor",
+        "name": "entries_cursor",
+        "request": [
+          {
+            "name": "after",
+            "purpose": "next_cursor_param",
+            "type": "string"
+          },
+          {
+            "name": "before",
+            "purpose": "previous_cursor_param",
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "type": "integer"
+          }
+        ],
+        "response": [
+          {
+            "name": "entries",
+            "purpose": "items",
+            "type": "array"
+          },
+          {
+            "fields": [
+              {
+                "name": "after",
+                "purpose": "next_cursor_field",
+                "type": "string"
+              }
+            ],
+            "name": "page_info",
+            "type": "object"
+          }
+        ]
+      }
+    ],
     "x-ferrule-targets": {
       "go": {
         "edition": "go.2025-10-08",

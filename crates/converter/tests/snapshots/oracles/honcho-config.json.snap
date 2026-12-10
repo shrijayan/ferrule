@@ -1,5 +1,5 @@
 {
-  "sha256": "6378a4c7d161e72512b4a6e3572b5cbadd4065144dad5e12105d8f504760172a",
+  "sha256": "d0fbf0f3136cfe01abcd9e834782365b6980750f8cbd3a26baed6e5398417d12",
   "root": {
     "x-ferrule-client": {
       "defaultEnvironment": "demo",
@@ -63,6 +63,48 @@
       "pythonEdition": "python.2025-10-08",
       "version": 1
     },
+    "x-ferrule-page-schemes": [
+      {
+        "kind": "page_number",
+        "name": "page",
+        "request": [
+          {
+            "name": "page",
+            "purpose": "page_number_param",
+            "type": "integer"
+          },
+          {
+            "name": "size",
+            "type": "integer"
+          }
+        ],
+        "response": [
+          {
+            "name": "total",
+            "type": "integer"
+          },
+          {
+            "name": "items",
+            "purpose": "items",
+            "type": "array"
+          },
+          {
+            "name": "page",
+            "purpose": "current_page_number_field",
+            "type": "integer"
+          },
+          {
+            "name": "size",
+            "type": "integer"
+          },
+          {
+            "name": "pages",
+            "purpose": "total_page_count_field",
+            "type": "integer"
+          }
+        ]
+      }
+    ],
     "x-ferrule-targets": {
       "node": {
         "edition": "node.2025-10-08",
