@@ -129,7 +129,6 @@ def test_real_manifest_pins_compared_sdks() -> None:
     }
 
 
-@pytest.mark.xfail(strict=True, reason="corpus-matrix.sh reads specs/tier/id, not tier1[].name")
 def test_matrix_lists_every_tier1_spec() -> None:
     # The nightly corpus job's matrix came out empty, so no spec ran.
     script = fetch.ROOT.parent / "scripts" / "ci" / "corpus-matrix.sh"
