@@ -110,7 +110,7 @@ fn generate(args: &SdkArgs, ruff: &str, stderr: &mut dyn Write) -> Result<Genera
     let annotated = convert(args, stderr)?;
     let spec: serde_json::Value = serde_json::from_str(&annotated).map_err(|err| step_failed("generate", &err))?;
     check_no_pagination(&spec)?;
-    let forge: forge::Forge = serde_json::from_str(&annotated).map_err(|err| step_failed("generate", &err))?;
+    let forge = ferrule_sdk_model::read_forge(annotated.as_bytes()).map_err(|err| step_failed("generate", &err))?;
     forge::Plugin::generate(&PythonPlugin::default(), &forge)
         .and_then(|files| forge::write(&args.out, files))
         .map_err(|err| step_failed("generate", &err))?;
