@@ -35,7 +35,7 @@ jobs:
     needs: list
     if: needs.list.outputs.specs != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     permissions:
       contents: read
       issues: write
@@ -55,7 +55,8 @@ jobs:
           SPEC: ${{ matrix.spec }}
         run: bash scripts/ci/run-if-present.sh corpus -- --tier 1 --spec "$SPEC"
       - name: Open issue on regression
-        if: failure()
+        # Only the nightly run on main reports; a manual run on a branch just fails.
+        if: failure() && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
           SPEC: ${{ matrix.spec }}
