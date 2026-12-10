@@ -23,7 +23,7 @@
           "markdown_body"
         ],
         "type": "object",
-        "x-fern-type-name": "ChatTemplate"
+        "x-forge-model-name": "ChatTemplate"
       },
       "ModelRef": {
         "description": "A model, by provider.",
@@ -40,7 +40,7 @@
           "providerID"
         ],
         "type": "object",
-        "x-fern-type-name": "ModelRef"
+        "x-forge-model-name": "ModelRef"
       }
     }
   },
@@ -86,10 +86,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "sessions"
         ],
-        "x-fern-sdk-method-name": "create",
+        "x-forge-method-name": "create",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},

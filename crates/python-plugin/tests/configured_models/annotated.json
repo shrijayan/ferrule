@@ -15,7 +15,7 @@
           "message"
         ],
         "type": "object",
-        "x-fern-type-name": "NotFoundError"
+        "x-forge-model-name": "NotFoundError"
       },
       "Thing": {
         "properties": {
@@ -27,7 +27,7 @@
           "id"
         ],
         "type": "object",
-        "x-fern-type-name": "Thing"
+        "x-forge-model-name": "Thing"
       }
     }
   },
@@ -72,10 +72,10 @@
             "description": "missing"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "things"
         ],
-        "x-fern-sdk-method-name": "get",
+        "x-forge-method-name": "get",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},

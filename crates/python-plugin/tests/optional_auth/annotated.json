@@ -33,10 +33,10 @@
             "description": "ok"
           }
         },
-        "x-fern-sdk-group-name": [
+        "x-forge-group-name": [
           "health"
         ],
-        "x-fern-sdk-method-name": "check",
+        "x-forge-method-name": "check",
         "x-ferrule-client": {
           "defaultEnvironment": "production",
           "defaultHeaders": {},
