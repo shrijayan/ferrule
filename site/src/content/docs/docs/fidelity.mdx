@@ -30,3 +30,11 @@ how the inputs are pinned by digest in
 | Tests passed / failed | The SDK repo's own test suite run against the generated code and a mock server; failed includes errors. `—` means tests were not run. |
 | Deterministic | Two generations from the same inputs were byte-identical. |
 | Generated | The date of the nightly run that produced the row. |
+
+The nightly fails only when an oracle gets worse than its floor in
+[`scripts/parity/ratchet.json`](https://github.com/shrijayan/ferrule/blob/main/scripts/parity/ratchet.json):
+most breaking changes allowed and fewest tests that must pass. Floors only tighten as results
+improve. An oracle with no floor must have 0 breaking changes and passing tests.
+
+The opencode, imagekit and knock oracles are not on the board: the Stainless bucket that
+served their specs now refuses every request, and no copy with the pinned digest is archived.

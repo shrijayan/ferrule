@@ -58,6 +58,13 @@ Checkouts go in `oracles/cache/<name>` (gitignored). For each oracle the harness
 Running it again is a no-op when the checkout is already clean and at the pinned SHA, and a
 downloaded spec is reused while its md5 still matches.
 
+A spec whose URL no longer serves it is marked `"lost"` (when and why). It is never
+downloaded: the fetch prints `skip` instead of failing, and nightly parity leaves the group
+out. Anyone holding a copy with the pinned md5 can put it at `oracles/cache/specs/<name>.<ext>`
+and run that oracle as before. The opencode, imagekit and knock specs were lost this way when
+the Stainless spec bucket started returning 403 (December 2026), which is the risk
+`ferrule rescue` exists for.
+
 ### Oracles are data
 
 The harness never runs code from a checkout. Every git call sets `core.hooksPath=/dev/null`,
@@ -83,7 +90,7 @@ Every entry has `name`, `group`, `kind` (`sdk` or `config`), `repo`, `url`, `sha
 | `language` | sdk | `python` (the default when absent), `typescript`, `go`, `java`, `kotlin`, `ruby`, `php` or `csharp` |
 | `layout` | sdk | required for `typescript` (`node` or `typescript`) and `go` (`v1` or `v2`), absent otherwise |
 | `config_path` | config | path of the Stainless config in the repo; its md5 must be in `verify_md5` |
-| `spec` | config | `{"path": ...}` (also in `verify_md5`) or `{"url": ..., "md5": ...}` (https) |
+| `spec` | config | `{"path": ...}` (also in `verify_md5`) or `{"url": ..., "md5": ...}` (https), optionally with `"lost": "<date>: <why>"` |
 | `paired` | config | `proven` or `nearest` (below), for the Python SDK it names; absent when `pairs_with` is `null` |
 | `paired` | non-Python sdk | `proven` or `nearest`, for this SDK against the config it names |
 | `pairs_with` | config | the Python `sdk` entry this config produced, or `null` for a config with no Python target, which another language's SDK must name |
