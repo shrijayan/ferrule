@@ -7,7 +7,7 @@ Stainless prefixes every clashing parameter with its location and keeps the wire
 alias: gcore-python `dns.zones.replace(path_name, *, body_name, ...)` with
 `body_name: Required[Annotated[str, PropertyInfo(alias="name")]]` and the path template
 `/dns/v2/zones/{path_name}`; cloudflare-python `recipients.create(share_id, *, path_account_id,
-body_account_id, ...)` (ADR 0020).
+body_account_id, ...)` (ADR 0023).
 
 `annotated.json` is `ferrule-gen convert openapi.yml stainless.yml -o annotated.json`; pinned by
 `../param_clashes.rs`.
