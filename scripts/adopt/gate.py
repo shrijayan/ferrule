@@ -38,6 +38,7 @@ from scripts.parity.harness import MOCK_HOST, STEADY, STEADY_FLAGS, resolve_pair
 from scripts.parity.run import CACHE, ROOT, own_port, run_tests, spec_file, stop_mock, wait_for_port
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
 # Picked from the Phase 4 baseline: config oracles that reach 0 breaking (docs/phases/phase-4.md).
@@ -90,6 +91,27 @@ def git(repo: Path, *args: str) -> str:
         check=True,
     )
     return proc.stdout
+
+
+# ferrule.lock fields that name the Ferrule and Forge that wrote it, not what they generated.
+GENERATOR_FIELDS = frozenset({"forge_commit", "generator"})
+
+
+def lock_drift(old: Mapping[str, object], new: Mapping[str, object]) -> list[str]:
+    """Return the ferrule.lock fields that changed, leaving out which Ferrule wrote it."""
+    return sorted(
+        k for k in (old.keys() | new.keys()) - GENERATOR_FIELDS if old.get(k) != new.get(k)
+    )
+
+
+def drift(repo: Path, sha: str) -> str:
+    """Describe what ``HEAD`` generates differently from ``sha``; empty when nothing."""
+    files = git(repo, "diff", "--stat", sha, "HEAD", "--", ".", ":(exclude)ferrule.lock").strip()
+    old, new = (json.loads(git(repo, "show", f"{ref}:ferrule.lock")) for ref in (sha, "HEAD"))
+    fields = lock_drift(old, new)
+    return "\n".join(
+        [*([files] if files else []), *([f"ferrule.lock: {', '.join(fields)}"] if fields else [])]
+    )
 
 
 def tree_blobs(repo: Path, ref: str) -> dict[str, str]:
@@ -296,12 +318,12 @@ def check_adopted(name: str) -> dict[str, object]:
         env=env,
         cwd=ROOT,
     )
-    drift = git(repo, "diff", "--stat", sha, "HEAD").strip()
+    changed = drift(repo, sha)
     report: dict[str, object] = {
         "target": name,
         "sdk": {"name": name, "sha": sha},
         "regenerate": {"exit": regen.returncode, "output": (regen.stdout + regen.stderr)[-2000:]},
-        "drift": drift,
+        "drift": changed,
     }
     verify_json = WORK / f"{name}-verify.json"
     verify = subprocess.run(  # noqa: S603 - our own CLI
@@ -337,7 +359,7 @@ def check_adopted(name: str) -> dict[str, object]:
     report["tests"] = tests
     ok = (
         regen.returncode == 0
-        and not drift
+        and not changed
         and isinstance(breaking, int)
         and breaking <= cast("int", target["breaking"])
         and tests.get("status") == "passed"
