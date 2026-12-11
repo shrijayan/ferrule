@@ -376,10 +376,30 @@ def test_adopt_refusals(repo: Path, tools: Tools, setup: str, needle: str) -> No
 
 
 def test_adopt_config_outside_repo(repo: Path, tools: Tools, tmp_path: Path) -> None:
+    # A config from outside the repository is committed under Ferrule's name (ADR 0024).
     config = write(tmp_path / "elsewhere.yml", "{}\n")
     run_adopt(repo, tools, config=config)
-    assert show(repo, "stainless.yml") == "{}"
-    assert "paths: [openapi.json, stainless.yml]" in show(repo, ".github/workflows/sdk.yml")
+    assert show(repo, "ferrule.yml") == "{}"
+    assert "paths: [openapi.json, ferrule.yml]" in show(repo, ".github/workflows/sdk.yml")
+
+
+def test_adopt_reads_ferrule_yml(repo: Path, tools: Tools) -> None:
+    sh(repo, "mv", "stainless.yml", "ferrule.yml")
+    commit(repo, "rename the config", "Dev <dev@example.com>")
+    run_adopt(repo, tools)
+    assert "keep_files" in show(repo, "ferrule.yml")
+    assert "paths: [openapi.json, ferrule.yml]" in show(repo, ".github/workflows/sdk.yml")
+
+
+def test_adopt_refuses_two_configs(repo: Path, tools: Tools) -> None:
+    write(repo / "ferrule.yml", "{}\n")
+    commit(repo, "a second config", "Dev <dev@example.com>")
+    with pytest.raises(FerruleError) as exc:
+        run_adopt(repo, tools)
+    assert exc.value.diagnostic.code == "FER4012"
+    assert "ferrule.yml" in exc.value.diagnostic.message
+    assert "stainless.yml" in exc.value.diagnostic.message
+    assert sh(repo, "branch", "--list", BRANCH) == ""
 
 
 def test_git_failure_is_a_diagnostic(tmp_path: Path) -> None:
