@@ -29,3 +29,4 @@ Stainless output needs an ADR.
 | [0021](./0021-one-command-generate-in-ferrule-gen.md) | Generate a Python SDK with `ferrule-gen` alone | Proposed | 2026-10-26 |
 | [0022](./0022-curl-install-and-one-version.md) | Install Ferrule with curl, release it as one version | Proposed | 2026-10-26 |
 | [0023](./0023-parameter-name-clashes.md) | Parameter names that clash in a generated method | Proposed | 2026-10-26 |
+| [0024](./0024-ferrule-yml-config-name.md) | Name the SDK config `ferrule.yml`, keep reading `stainless.yml` | Proposed | 2026-12-11 |
