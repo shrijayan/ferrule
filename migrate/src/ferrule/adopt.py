@@ -28,7 +28,7 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 from ferrule import __version__
-from ferrule.errors import MISSING_INPUT, SYMLINK_REFUSED, fail
+from ferrule.errors import MISSING_INPUT, SYMLINK_REFUSED, TWO_CONFIGS, fail
 from ferrule.generate import (
     GenerateRequest,
     GenVersion,
@@ -452,17 +452,35 @@ class _Inputs:
     config_text: str
 
 
+# The SDK config's names, preferred first (ADR 0024): one schema under either name.
+CONFIG_NAMES = ("ferrule.yml", "stainless.yml")
+
+
+def default_config(repo: Path) -> Path:
+    """Return the repository's SDK config: ``ferrule.yml``, else ``stainless.yml``, never both."""
+    found = [ensure_inside(repo, PurePosixPath(name)) for name in CONFIG_NAMES]
+    present = [path for path in found if path.is_file()]
+    if len(present) > 1:
+        raise fail(
+            TWO_CONFIGS,
+            f"{repo} has both {' and '.join(CONFIG_NAMES)}",
+            "--config",
+            "delete one, or pass --config with the one to use",
+        )
+    return present[0] if present else found[0]
+
+
 def _inputs(request: AdoptRequest, fetch: Fetcher, say: Callable[[str], None]) -> _Inputs:
     repo = request.repo
-    config = request.config or ensure_inside(repo, PurePosixPath("stainless.yml"))
+    config = request.config or default_config(repo)
     if not config.is_file():
         raise fail(
-            MISSING_INPUT, f"{config} does not exist", "--config", "pass --config stainless.yml"
+            MISSING_INPUT, f"{config} does not exist", "--config", "pass --config ferrule.yml"
         )
     config_rel = (
         config.resolve().relative_to(repo.resolve()).as_posix()
         if config.resolve().is_relative_to(repo.resolve())
-        else "stainless.yml"
+        else CONFIG_NAMES[0]
     )
     if request.spec is not None:
         if not request.spec.is_file():

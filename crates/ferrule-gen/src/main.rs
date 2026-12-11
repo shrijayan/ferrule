@@ -67,8 +67,8 @@ const USAGE: &str = "Usage: ferrule-gen convert <SPEC> <CONFIG> -o <OUT>
        ferrule-gen model <SPEC>
 
 Commands:
-  convert   Turn an OpenAPI spec and a stainless.yml into the annotated spec
-  generate  With --spec: generate a formatted Python SDK from an OpenAPI spec and a stainless.yml
+  convert   Turn an OpenAPI spec and a ferrule.yml (or stainless.yml) into the annotated spec
+  generate  With --spec: generate a formatted Python SDK from an OpenAPI spec and a ferrule.yml (or stainless.yml)
             (needs ruff on PATH, or FERRULE_RUFF). Otherwise: generate an SDK from an annotated
             spec (a JSON document, or - for stdin)
   model     Print the language-neutral SDK model of an annotated spec as JSON
