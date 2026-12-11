@@ -136,7 +136,7 @@ flowchart LR
 Stages 01 to 04 run in one native binary, `ferrule-gen`. Each language has its own plugin, all of
 them on `main`, and `ferrule-gen --target <lang>` picks one.
 
-**In:** `openapi.yml`, `stainless.yml`, your hand edits, your last release.
+**In:** `openapi.yml`, your SDK config (`stainless.yml` as you have it, or `ferrule.yml`), your hand edits, your last release.
 **Out:** the SDKs your users already import, plus `ferrule.lock` and a verify report.
 
 ## Quickstart

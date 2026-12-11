@@ -41,7 +41,7 @@ jobs:
 | Input | Default | Meaning |
 |---|---|---|
 | `spec` | (required) | OpenAPI spec, a path relative to the repo root |
-| `config` | (required) | `stainless.yml`, a path relative to the repo root |
+| `config` | (required) | The SDK config (`ferrule.yml` or `stainless.yml`, ADR 0024), a path relative to the repo root |
 | `verify` | `true` | Fail on breaking API changes unless the PR has the `ferrule:allow-breaking` label |
 | `open-pr` | `false` | Commit to `ferrule/regenerate` and create or update a PR with the semver label |
 | `against` | latest tag, else `HEAD` | Git ref to verify against |

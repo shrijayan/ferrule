@@ -8,6 +8,15 @@ with `curl -LsSf https://ferrule.cpluz.com/install.sh | sh`, generates Python SD
 (see [Without Python](#without-python)). `ferrule` is a Python CLI for everything else; run it
 from a Ferrule checkout with `uv run ferrule …` (see the [quickstart](/docs/quickstart/)).
 
+## The SDK config
+
+Every command reads one SDK config: resources, method names, pagination, auth and models. It
+uses the Stainless config schema, so a team leaving Stainless keeps its `stainless.yml` as it
+is. An SDK that starts on Ferrule calls the same file `ferrule.yml`, which may also hold
+Ferrule's own sections such as `targets.rust`. `--config` takes either; `adopt` without
+`--config` looks for `ferrule.yml`, then `stainless.yml`, and stops with FER4012 if a
+repository has both (ADR 0024).
+
 `adopt` and `generate` run the `ferrule-gen` binary, which holds the converter, Forge and the
 Ferrule plugin. Build it with `cargo build --release -p ferrule-gen`. Pass it as `--gen PATH`,
 or set `FERRULE_GEN`; the default is `target/release/ferrule-gen` in the Ferrule checkout, then
@@ -24,7 +33,7 @@ ferrule adopt [REPO] [--config STAINLESS_YML] [--spec SPEC] [--dry-run] [--gen P
 | Flag | Default | Meaning |
 | --- | --- | --- |
 | `REPO` | `.` | The SDK checkout, with full git history. |
-| `--config` | `REPO/stainless.yml` | Your Stainless config. |
+| `--config` | `REPO/ferrule.yml`, else `REPO/stainless.yml` | The [SDK config](#the-sdk-config). |
 | `--spec` | rescued | Use this OpenAPI spec instead of rescuing the one `.stats.yml` names. |
 | `--dry-run` | off | Rescue, generate and find hand edits in a temporary worktree, then stop. |
 | `--gen` | `$FERRULE_GEN` | The `ferrule-gen` binary. |
