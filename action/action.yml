@@ -10,7 +10,7 @@ inputs:
     description: OpenAPI spec path, relative to the repository root
     required: true
   config:
-    description: SDK config (stainless.yml) path, relative to the repository root
+    description: SDK config (ferrule.yml or stainless.yml) path, relative to the repository root
     required: true
   verify:
     description: Fail on breaking API changes unless the PR has the ferrule:allow-breaking label

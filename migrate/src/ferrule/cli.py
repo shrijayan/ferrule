@@ -62,7 +62,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     gen = subs["generate"]
     gen.add_argument("--spec", type=Path, required=True, help="OpenAPI spec (.yml or .json)")
-    gen.add_argument("--config", type=Path, required=True, help="stainless.yml")
+    gen.add_argument(
+        "--config", type=Path, required=True, help="SDK config: ferrule.yml or stainless.yml"
+    )
     gen.add_argument("--out", type=Path, required=True, help="new, empty output directory")
     gen.add_argument("--runtime-from", type=Path, help="copy the runtime from this SDK checkout")
     gen.add_argument("--gen", type=Path, help="ferrule-gen binary (default: $FERRULE_GEN)")
@@ -86,7 +88,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     ado = subs["adopt"]
     ado.add_argument("repo", nargs="?", type=Path, default=Path(), help="SDK checkout (default: .)")
-    ado.add_argument("--config", type=Path, help="stainless.yml (default: REPO/stainless.yml)")
+    ado.add_argument(
+        "--config",
+        type=Path,
+        help="SDK config (default: REPO/ferrule.yml, else REPO/stainless.yml)",
+    )
     ado.add_argument("--spec", type=Path, help="OpenAPI spec (default: rescue it)")
     ado.add_argument("--dry-run", action="store_true", help="report the plan, change nothing")
     ado.add_argument("--gen", type=Path, help="ferrule-gen binary (default: $FERRULE_GEN)")
@@ -102,7 +108,9 @@ def build_parser() -> argparse.ArgumentParser:
     reg = subs["regenerate"]
     reg.add_argument("--repo", type=Path, default=Path(), help="SDK checkout (default: .)")
     reg.add_argument("--spec", type=Path, required=True, help="OpenAPI spec (.yml or .json)")
-    reg.add_argument("--config", type=Path, required=True, help="stainless.yml")
+    reg.add_argument(
+        "--config", type=Path, required=True, help="SDK config: ferrule.yml or stainless.yml"
+    )
     reg.add_argument("--gen", type=Path, help="ferrule-gen binary (default: $FERRULE_GEN)")
     return parser
 
