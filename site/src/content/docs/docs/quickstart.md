@@ -32,7 +32,7 @@ don't have it: `curl -LsSf https://astral.sh/ruff/install.sh | sh`.
 ## Generate an SDK
 
 ```bash
-ferrule-gen generate --spec openapi.yml --config stainless.yml --out sdk
+ferrule-gen generate --spec openapi.yml --config ferrule.yml --out sdk
 ```
 
 ```text
@@ -55,7 +55,7 @@ The rest of this page switches an existing Stainless-generated Python SDK to Fer
 
 - A clone of your SDK repository, with its git history. Ferrule looks for the last commit made
   by `stainless-app[bot]`, so a shallow clone is not enough.
-- Your `stainless.yml`. Many SDK repositories don't contain it; export it from Stainless or take
+- Your `stainless.yml` ([the SDK config](/docs/commands/#the-sdk-config)). Many SDK repositories don't contain it; export it from Stainless or take
   it from your config repository.
 - [mise](https://mise.jdx.dev). It installs the pinned Rust toolchain, Python and uv. Node is
   not needed to generate an SDK.
