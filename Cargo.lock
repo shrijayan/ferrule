@@ -206,7 +206,7 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "ferrule-converter"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "indexmap",
  "proptest",
@@ -218,7 +218,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-csharp-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "ferrule-converter",
@@ -228,7 +228,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-gen"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "ferrule-converter",
@@ -247,7 +247,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-go-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "ferrule-converter",
@@ -257,7 +257,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-jvm-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "ferrule-converter",
@@ -267,7 +267,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-php-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "ferrule-converter",
@@ -277,7 +277,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-python-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "serde_json",
@@ -285,7 +285,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-ruby-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "ferrule-converter",
@@ -295,7 +295,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-rust-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "ferrule-converter",
@@ -305,7 +305,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-sdk-model"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "ferrule-converter",
@@ -316,7 +316,7 @@ dependencies = [
 
 [[package]]
 name = "ferrule-ts-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cloudflare-forge",
  "ferrule-converter",

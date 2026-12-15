@@ -241,7 +241,7 @@ wheels = [
 
 [[package]]
 name = "ferrule-cli"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "migrate" }
 dependencies = [
     { name = "ferrule-runtime" },
@@ -258,7 +258,7 @@ requires-dist = [
 
 [[package]]
 name = "ferrule-runtime"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "runtime" }
 dependencies = [
     { name = "anyio" },
