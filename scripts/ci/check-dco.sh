@@ -4,6 +4,15 @@
 set -euo pipefail
 base="$1"
 head="$2"
+# release-please opens its PR from release-please--branches--<target>. Its single commit is
+# generated, and when the action runs with a user token that commit is authored by that user,
+# who cannot sign a commit they did not write. The release is the maintainer's own merge.
+case "${GITHUB_HEAD_REF:-}" in
+  release-please--*)
+    echo "release-please PR: its generated commit is not signed off."
+    exit 0
+    ;;
+esac
 status=0
 for sha in $(git rev-list --no-merges "${base}..${head}"); do
   author_email=$(git log -1 --format='%ae' "$sha")
