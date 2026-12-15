@@ -33,8 +33,10 @@ how the inputs are pinned by digest in
 
 The nightly fails only when an oracle gets worse than its floor in
 [`scripts/parity/ratchet.json`](https://github.com/shrijayan/ferrule/blob/main/scripts/parity/ratchet.json):
-most breaking changes allowed and fewest tests that must pass. Floors only tighten as results
-improve. An oracle with no floor must have 0 breaking changes and passing tests.
+most breaking changes allowed and fewest tests that must pass. Floors tighten as results
+improve. A floor rises only for a documented change to what Ferrule generates, and then it
+carries a `reason` naming the decision, so the raise is auditable. An oracle with no floor must
+have 0 breaking changes and passing tests.
 
 The opencode, imagekit and knock oracles are not on the board: the Stainless bucket that
 served their specs now refuses every request, and no copy with the pinned digest is archived.

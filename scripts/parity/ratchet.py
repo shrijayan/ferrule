@@ -5,6 +5,11 @@
 An oracle without an entry must reach 0 breaking changes and passing tests. An entry
 ``{"breaking": N, "passed": M}`` allows at most N breaking changes and wants at least M
 passing tests. Lower N and raise M as results improve; never loosen them to make a run pass.
+
+The one exception is a deliberate change to what Ferrule generates: when a documented decision
+renames or reshapes the public API, the floor rises with a ``reason`` that names the decision,
+so the raise is auditable rather than silent. An entry that carries a ``reason`` is a floor a
+human chose; an entry without one is a gap nobody has closed yet.
 """
 
 from __future__ import annotations
@@ -19,6 +24,7 @@ if TYPE_CHECKING:
 
 RATCHET = Path(__file__).resolve().parent / "ratchet.json"
 OK_STATUSES = frozenset({"passed", "skipped"})
+REASONED = ["breaking", "passed", "reason"]
 
 
 class RatchetError(ValueError):
@@ -31,6 +37,7 @@ class Floor:
 
     breaking: int
     passed: int
+    reason: str | None = None
 
 
 def load(path: Path = RATCHET) -> dict[str, Floor]:
@@ -44,14 +51,18 @@ def load(path: Path = RATCHET) -> dict[str, Floor]:
     floors: dict[str, Floor] = {}
     for oracle, entry in cast("dict[str, object]", raw).items():
         values = cast("dict[str, object]", entry) if isinstance(entry, dict) else None
-        if values is None or sorted(values) != ["breaking", "passed"]:
-            msg = f"{path}: {oracle} must be exactly {{'breaking': N, 'passed': M}}"
+        if values is None or sorted(values) not in (["breaking", "passed"], REASONED):
+            msg = f"{path}: {oracle} must be {{'breaking': N, 'passed': M}} or that plus 'reason'"
             raise RatchetError(msg)
         breaking, passed = values["breaking"], values["passed"]
         if not _count(breaking) or not _count(passed):
             msg = f"{path}: {oracle} floors must be non-negative integers"
             raise RatchetError(msg)
-        floors[oracle] = Floor(cast("int", breaking), cast("int", passed))
+        reason = values.get("reason")
+        if reason is not None and (not isinstance(reason, str) or not reason.strip()):
+            msg = f"{path}: {oracle} reason must be a non-empty string"
+            raise RatchetError(msg)
+        floors[oracle] = Floor(cast("int", breaking), cast("int", passed), reason)
     return floors
 
 

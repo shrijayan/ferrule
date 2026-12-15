@@ -64,6 +64,15 @@ def test_load(tmp_path: Path) -> None:
     assert load(tmp_path / "missing.json") == {}
 
 
+def test_a_floor_may_carry_the_reason_it_rose(tmp_path: Path) -> None:
+    path = tmp_path / "ratchet.json"
+    path.write_text(
+        json.dumps({"papr": {"breaking": 99, "passed": 0, "reason": "ADR 0023 renames"}}),
+        encoding="utf-8",
+    )
+    assert load(path) == {"papr": Floor(breaking=99, passed=0, reason="ADR 0023 renames")}
+
+
 @pytest.mark.parametrize(
     "raw",
     [
@@ -73,6 +82,8 @@ def test_load(tmp_path: Path) -> None:
         {"ogx": {"breaking": -1, "passed": 0}},
         {"ogx": {"breaking": 1, "passed": "many"}},
         {"ogx": {"breaking": 1, "passed": 1, "extra": 1}},
+        {"ogx": {"breaking": 1, "passed": 1, "reason": ""}},
+        {"ogx": {"breaking": 1, "passed": 1, "reason": 3}},
     ],
 )
 def test_load_rejects_bad_floors(tmp_path: Path, raw: object) -> None:
