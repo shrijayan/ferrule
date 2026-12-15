@@ -33,6 +33,10 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          # A PR made with GITHUB_TOKEN starts no workflow, so the release PR would carry no
+          # checks and could only be merged through the admin bypass. With the secret set, the
+          # PR is made by a user token and its checks run (docs/HUMAN-ACTIONS.md item 11).
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
 
   # ferrule-gen archives for the curl installer (site/public/install.sh). A manual run builds
   # them as workflow artifacts only, to check every target before a release.
@@ -138,7 +142,7 @@ jobs:
       matrix:
         include:
           - package: migrate
-            dist: ferrule
+            dist: ferrule-cli
           - package: runtime
             dist: ferrule-runtime
     steps:
@@ -159,7 +163,10 @@ jobs:
           PACKAGE: ${{ matrix.package }}
         run: |
           uv venv .sbom-venv
-          uv pip install --python .sbom-venv dist/*.whl
+          # ferrule-cli depends on ferrule-runtime at the same version, which is not on PyPI
+          # until this release publishes it: build it here and resolve from that directory.
+          uv build --package ferrule-runtime --out-dir .sbom-wheels/
+          uv pip install --python .sbom-venv --find-links .sbom-wheels dist/*.whl
           uvx cyclonedx-py environment --output-format JSON --output-file "dist/${PACKAGE}.cdx.json" .sbom-venv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
